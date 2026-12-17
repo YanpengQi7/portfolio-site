@@ -21,37 +21,69 @@ export async function retrieveContext(query: string, topK = 4): Promise<string> 
   return context
 }
 
+// The profile and skills pages are short (~700 words) and answer most
+// questions about the person ("strengths", "why hire", "experience"), whose
+// wording rarely matches them keyword-for-keyword. Always send them in full,
+// then add the best-matching project/blog chunks on top.
+const CORE_SOURCES = ['profile.md', 'skills.md']
+
 export async function retrieveRag(query: string, topK = 4): Promise<RagResult> {
   const contentDir = path.join(process.cwd(), 'content')
   const chunks = await loadChunks(contentDir)
+  const core = await loadCoreDocs(contentDir)
 
   const queryTerms = tokenize(query)
 
-  const scored: Chunk[] = chunks.map(chunk => ({
-    ...chunk,
-    score: scoreChunk(chunk, queryTerms),
-  }))
+  const scored: Chunk[] = chunks
+    .filter(chunk => !CORE_SOURCES.includes(chunk.source))
+    .map(chunk => ({
+      ...chunk,
+      score: scoreChunk(chunk, queryTerms),
+    }))
 
   const top = scored
     .sort((a, b) => b.score - a.score)
     .slice(0, topK)
     .filter(c => c.score > 0)
 
+  const coreContext = core.map(c => `[${c.source}]\n${c.text}`).join('\n\n---\n\n')
+  const coreChunks: Chunk[] = core.map(c => ({ ...c, score: 0 }))
+
   if (top.length === 0) {
-    // Fallback: use all content, but surface a small preview set
-    const preview = scored.slice(0, topK).map(c => ({ ...c, score: 0 }))
+    // No keyword match: the core profile alone still grounds the answer, plus
+    // a compact list of projects so "what has he built?" style questions work.
+    const projectLeads = Array.from(
+      new Map(
+        chunks
+          .filter(c => c.kind === 'project')
+          .map(c => [c.source, `[${c.source}]\n${c.text}`] as const),
+      ).values(),
+    )
     return {
-      context: chunks.map(c => `[${c.source}]\n${c.text}`).join('\n\n---\n\n'),
-      chunks: preview,
+      context: [coreContext, ...projectLeads].join('\n\n---\n\n'),
+      chunks: coreChunks,
       fallback: true,
     }
   }
 
   return {
-    context: top.map(c => `[${c.source}]\n${c.text}`).join('\n\n---\n\n'),
-    chunks: top,
+    context: [coreContext, ...top.map(c => `[${c.source}]\n${c.text}`)].join('\n\n---\n\n'),
+    chunks: [...top, ...coreChunks],
     fallback: false,
   }
+}
+
+async function loadCoreDocs(dir: string): Promise<Omit<Chunk, 'score'>[]> {
+  const docs: Omit<Chunk, 'score'>[] = []
+  for (const source of CORE_SOURCES) {
+    try {
+      const raw = await readFile(path.join(dir, source), 'utf-8')
+      docs.push({ source, text: matter(raw).content.trim(), kind: inferKind(source) })
+    } catch {
+      // Missing core doc: retrieval still works from the remaining content.
+    }
+  }
+  return docs
 }
 
 async function loadChunks(dir: string): Promise<Omit<Chunk, 'score'>[]> {
