@@ -2,10 +2,10 @@
 title: Profile
 ---
 
-# Yanpeng Qi — Software Development Engineer & AI Builder
+# Yanpeng Qi — Senior Site Reliability Engineer & AI Builder
 
 ## Summary
-Software engineer with 5 years of production experience across consumer platforms, AI-powered systems, distributed services, infrastructure-minded backend engineering, and full-stack web development. I build systems that combine LLMs, RAG pipelines, multi-agent orchestration, and modern cloud infrastructure at scale. Currently building Admitly — an AI-native platform for graduate school admissions — as a side project.
+Senior Site Reliability Engineer (SRE) at Instacart. Software engineer with 5+ years of production experience across consumer platforms, AI-powered systems, distributed services, infrastructure-minded backend engineering, and full-stack web development. I build systems that combine LLMs, RAG pipelines, multi-agent orchestration, and modern cloud infrastructure at scale. Currently building Admitly — an AI-native platform for graduate school admissions — as a side project.
 
 ## Education
 - **M.S. Computer and Information Technology**, University of Pennsylvania, 2018–2020
@@ -13,7 +13,11 @@ Software engineer with 5 years of production experience across consumer platform
 
 ## Work Experience
 
-### Software Development Engineer — Large-Scale Consumer Platform (2021 – Present) | Greater Seattle Area
+### Senior Site Reliability Engineer — Instacart (Current)
+
+Currently a Senior SRE at Instacart, working on production reliability.
+
+### Software Development Engineer — Large-Scale Consumer Platform (from 2021, before Instacart) | Greater Seattle Area
 
 **Consumer Experience Platform**
 

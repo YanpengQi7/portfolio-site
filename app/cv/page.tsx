@@ -27,10 +27,23 @@ const CORE_STACK = [
 
 const EXPERIENCE = [
   {
+    role: 'Senior Site Reliability Engineer',
+    company: 'Instacart',
+    location: 'Greater Seattle Area',
+    period: 'Current',
+    teams: [
+      {
+        name: 'Reliability Engineering',
+        summary: 'Senior SRE working on production reliability.',
+        bullets: [] as string[],
+      },
+    ],
+  },
+  {
     role: 'Software Development Engineer',
     company: 'Large-Scale Consumer Platform',
     location: 'Greater Seattle Area',
-    period: '2021 — Present',
+    period: 'From 2021',
     teams: [
       {
         name: 'Consumer Experience Platform',
@@ -224,7 +237,7 @@ export default function CvPage() {
                 <span className="gradient-text">Qi</span>
               </h1>
               <p className="text-sm text-cyan-300 tracking-[0.18em] uppercase mb-5">
-                Software Engineer · AI Builder
+                Senior SRE · AI Builder
               </p>
               <p className="text-sm leading-7 text-muted-foreground mb-6">
                 I build production-grade AI systems with strong product sense: retrieval, orchestration, model routing, full-stack delivery, and the infrastructure discipline needed to run them reliably.
