@@ -6,20 +6,20 @@ import ThemeToggle from '@/components/theme-toggle'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Yanpeng Qi — AI Builder & SDE',
-  description: 'Software Development Engineer at Amazon. Building AI systems with RAG, multi-agent orchestration, and LLM integrations at scale.',
+  title: 'Yanpeng Qi — Senior SRE & AI Builder',
+  description: 'Senior Site Reliability Engineer at Instacart. Building AI systems with RAG, multi-agent orchestration, and LLM integrations at scale.',
   metadataBase: new URL('https://yanpengqi.com'),
   openGraph: {
-    title: 'Yanpeng Qi — AI Builder & SDE',
-    description: 'Software engineer building production AI systems, RAG pipelines, multi-agent workflows, and practical product experiences.',
+    title: 'Yanpeng Qi — Senior SRE & AI Builder',
+    description: 'Senior SRE at Instacart building production AI systems, RAG pipelines, multi-agent workflows, and practical product experiences.',
     url: 'https://yanpengqi.com',
     siteName: 'Yanpeng Qi',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Yanpeng Qi — AI Builder & SDE',
-    description: 'Software engineer building production AI systems, RAG pipelines, multi-agent workflows, and practical product experiences.',
+    title: 'Yanpeng Qi — Senior SRE & AI Builder',
+    description: 'Senior SRE at Instacart building production AI systems, RAG pipelines, multi-agent workflows, and practical product experiences.',
   },
   icons: {
     icon: '/icon',

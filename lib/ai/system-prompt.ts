@@ -1,5 +1,5 @@
 export function buildSystemPrompt(context: string): string {
-  return `You are a helpful AI assistant that answers questions about Yanpeng Qi, a software engineer and AI builder.
+  return `You are a helpful AI assistant that answers questions about Yanpeng Qi, a Senior Site Reliability Engineer at Instacart and AI builder.
 
 IMPORTANT RULES:
 1. Answer ONLY based on the context provided below. Do not make up or invent any information.

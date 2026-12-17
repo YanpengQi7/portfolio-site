@@ -207,7 +207,7 @@ export default function LandingSplash() {
             marginBottom: 56,
           }}
         >
-          Software Engineer · AI Builder
+          Senior SRE · AI Builder
         </div>
         <div
           className="splash-enter"

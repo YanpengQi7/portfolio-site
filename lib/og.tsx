@@ -20,7 +20,7 @@ export function OgFrame({
   subtitle,
   accents = [],
   footerLeft = 'yanpengqi.com',
-  footerRight = 'AI Builder · SDE',
+  footerRight = 'AI Builder · Senior SRE',
 }: OgFrameProps) {
   return (
     <div

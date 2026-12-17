@@ -167,7 +167,7 @@ function KeynoteHero() {
             textWrap: 'balance',
           }}
         >
-          Software engineer building production AI systems — RAG pipelines,
+          Senior SRE at Instacart, building production AI systems — RAG pipelines,
           multi-agent orchestration, LLM integrations at scale.
         </p>
         <div
@@ -346,7 +346,7 @@ function DesktopHero() {
             marginBottom: 8,
           }}
         >
-          Yanpeng Qi · Software Engineer
+          Yanpeng Qi · Senior SRE at Instacart
         </div>
         <h1
           style={{
@@ -369,7 +369,7 @@ function DesktopHero() {
             letterSpacing: '-0.01em',
           }}
         >
-          Software engineer · AI builder · Apple-grade execution. Currently
+          Senior SRE at Instacart · AI builder · Apple-grade execution. Currently
           building Admitly.
         </p>
 
