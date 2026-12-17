@@ -30,7 +30,7 @@ const EXPERIENCE = [
     role: 'Senior Site Reliability Engineer',
     company: 'Instacart',
     location: 'Greater Seattle Area',
-    period: 'Current',
+    period: 'Jun 2026 — Present',
     teams: [
       {
         name: 'Reliability Engineering',
@@ -43,7 +43,7 @@ const EXPERIENCE = [
     role: 'Software Development Engineer',
     company: 'Large-Scale Consumer Platform',
     location: 'Greater Seattle Area',
-    period: 'From 2021',
+    period: '2021 — 2026',
     teams: [
       {
         name: 'Consumer Experience Platform',

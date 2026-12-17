@@ -13,11 +13,11 @@ Senior Site Reliability Engineer (SRE) at Instacart. Software engineer with 5+ y
 
 ## Work Experience
 
-### Senior Site Reliability Engineer — Instacart (Current)
+### Senior Site Reliability Engineer — Instacart (June 2026 – Present)
 
 Currently a Senior SRE at Instacart, working on production reliability.
 
-### Software Development Engineer — Large-Scale Consumer Platform (from 2021, before Instacart) | Greater Seattle Area
+### Software Development Engineer — Large-Scale Consumer Platform (2021 – 2026) | Greater Seattle Area
 
 **Consumer Experience Platform**
 
