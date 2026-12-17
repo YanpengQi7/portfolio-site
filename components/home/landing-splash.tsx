@@ -1,8 +1,21 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 const STORAGE_KEY = 'splash-seen'
+
+// The gradient is clipped per letter, not on the parent: Chrome mis-positions
+// animated inline-block children inside a `background-clip: text` parent,
+// which drew the Y on top of the Q.
+const MONOGRAM_LETTER: CSSProperties = {
+  display: 'inline-block',
+  background: 'linear-gradient(135deg, var(--apple-accent), #a855f7 55%, #34d399)',
+  backgroundSize: '200% 200%',
+  WebkitBackgroundClip: 'text',
+  backgroundClip: 'text',
+  WebkitTextFillColor: 'transparent',
+  color: 'transparent',
+}
 
 export default function LandingSplash() {
   const [mounted, setMounted] = useState(false)
@@ -149,31 +162,25 @@ export default function LandingSplash() {
             fontFamily: 'var(--font-apple-sans)',
             fontSize: 'clamp(140px, 22vw, 280px)',
             fontWeight: 700,
-            letterSpacing: '-0.06em',
+            letterSpacing: '-0.03em',
             lineHeight: 0.9,
-            background:
-              'linear-gradient(135deg, var(--apple-accent), #a855f7 55%, #34d399)',
-            backgroundSize: '200% 200%',
-            WebkitBackgroundClip: 'text',
-            backgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            color: 'transparent',
-            animation: 'apple-yqShine 6s ease-in-out infinite',
             marginBottom: 18,
           }}
         >
           <span
             style={{
-              display: 'inline-block',
-              animation: 'apple-yqDrop 1.2s cubic-bezier(.2,.8,.2,1) both',
+              ...MONOGRAM_LETTER,
+              animation:
+                'apple-yqDrop 1.2s cubic-bezier(.2,.8,.2,1) both, apple-yqShine 6s ease-in-out infinite',
             }}
           >
             Y
           </span>
           <span
             style={{
-              display: 'inline-block',
-              animation: 'apple-yqDrop 1.2s cubic-bezier(.2,.8,.2,1) .12s both',
+              ...MONOGRAM_LETTER,
+              animation:
+                'apple-yqDrop 1.2s cubic-bezier(.2,.8,.2,1) .12s both, apple-yqShine 6s ease-in-out infinite',
             }}
           >
             Q
