@@ -1,0 +1,29 @@
+name: Publish scheduled posts
+
+on:
+  schedule:
+    - cron: '7 17 * * *' # 9:07 in Pacific winter time, 10:07 in summer time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: publish-scheduled-posts
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./scripts/publish-due-posts.sh
+      - name: Commit and push
+        run: |
+          if git diff --cached --quiet; then
+            echo "Nothing to publish today"
+            exit 0
+          fi
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git commit -m "publish scheduled post"
+          git push
