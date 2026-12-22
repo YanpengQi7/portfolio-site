@@ -34,6 +34,28 @@ function escapeHtml(value: string): string {
     .replaceAll("'", '&#39;')
 }
 
+function inlineMarkdown(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-cyan-300 hover:text-cyan-200 underline underline-offset-2">$1</a>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`(.+?)`/g, '<code class="bg-muted px-1 rounded text-sm font-mono">$1</code>')
+}
+
+function tableCells(row: string): string[] {
+  return row.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map(cell => cell.trim().replaceAll('\\|', '|'))
+}
+
+function tableToHtml(header: string, divider: string, body: string): string {
+  const alignRight = tableCells(divider).map(cell => /^-+:$/.test(cell))
+  const row = (line: string, tag: 'th' | 'td') =>
+    `<tr>${tableCells(line)
+      .map((cell, i) => `<${tag}${alignRight[i] ? ' class="text-right"' : ''}>${inlineMarkdown(escapeHtml(cell))}</${tag}>`)
+      .join('')}</tr>`
+  const rows = body.trim().split('\n').map(line => row(line, 'td')).join('')
+  return `<div class="table-scroll"><table><thead>${row(header, 'th')}</thead><tbody>${rows}</tbody></table></div>`
+}
+
 // Simple markdown to HTML (no extra deps needed for basic formatting)
 function markdownToHtml(markdown: string): string {
   const codeBlocks: string[] = []
@@ -45,7 +67,7 @@ function markdownToHtml(markdown: string): string {
     return token
   }
 
-  const html = markdown
+  const withBlocks = markdown
     .replace(/```([\w-]+)?\n([\s\S]*?)```/g, (_, language: string | undefined, code: string) => {
       const block = [
         '<pre class="code-block"><code>',
@@ -71,17 +93,19 @@ function markdownToHtml(markdown: string): string {
       ].join('')
       return stashHtml(fig)
     })
+    .replace(/^(\|.+)\n(\|[ \t:|-]+)\n((?:\|.*(?:\n|$))+)/gm, (_, header: string, divider: string, body: string) =>
+      `${stashHtml(tableToHtml(header, divider, body))}\n`)
     .replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold mt-6 mb-2">$1</h3>')
     .replace(/^## (.+)$/gm, '<h2 class="text-xl font-semibold mt-8 mb-3">$1</h2>')
     .replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold mt-8 mb-4">$1</h1>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-cyan-300 hover:text-cyan-200 underline underline-offset-2">$1</a>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code class="bg-muted px-1 rounded text-sm font-mono">$1</code>')
+
+  const html = inlineMarkdown(withBlocks)
     .replace(/^- (.+)$/gm, '<li class="ml-4 list-disc">$1</li>')
-    .replace(/(<li[^>]*>.*<\/li>\n?)+/g, '<ul class="my-3 space-y-1">$&</ul>')
+    .replace(/^\d+\. (.+)$/gm, '<li class="ml-4 list-decimal">$1</li>')
+    .replace(/(<li class="ml-4 list-disc">.*<\/li>\n?)+/g, '<ul class="my-3 space-y-1">$&</ul>')
+    .replace(/(<li class="ml-4 list-decimal">.*<\/li>\n?)+/g, '<ol class="my-3 space-y-1">$&</ol>')
     .replace(/\n\n/g, '</p><p class="mb-4">')
-    .replace(/^(?!<[hul]|__HTML_BLOCK_|__CODE_BLOCK_)(.+)$/gm, '<p class="mb-4">$1</p>')
+    .replace(/^(?!<[houl]|__HTML_BLOCK_|__CODE_BLOCK_)(.+)$/gm, '<p class="mb-4">$1</p>')
     .replace(/<p class="mb-4"><\/p>/g, '')
     .replace(/<p class="mb-4">(__HTML_BLOCK_\d+__)<\/p>/g, '$1')
 
