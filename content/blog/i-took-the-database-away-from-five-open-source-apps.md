@@ -1,6 +1,6 @@
 ---
 title: "I Took the Database Away From Five Open Source Apps"
-subtitle: Two of them crashed. One stayed down even after the database was back.
+subtitle: Two of them crashed, and neither came back on its own.
 date: 2026-12-22
 readingTime: 4 min read
 tags:
@@ -49,7 +49,7 @@ So it didn't restart after a crash, which is the one time you really need it.
 
 I [reported both](https://github.com/NodeBB/NodeBB/issues/15277), and a maintainer asked me to send a PR. While testing it, I found I had missed something: there was a second connection pool with the same problem. My first fix was not enough.
 
-The [PR](https://github.com/NodeBB/NodeBB/pull/15278) now fixes all of it. It's still waiting to be merged.
+The [PR](https://github.com/NodeBB/NodeBB/pull/15278) fixes all of it. It's merged now, and planned for NodeBB 4.17.2.
 
 ## Directus: the log message that crashed the app
 
@@ -62,7 +62,7 @@ Directus is a headless CMS. I used Redis for its cache, then took Redis away:
 - That fails, because Redis is down.
 - Nobody handles that error, so the app crashes.
 
-So the app crashed while trying to say that Redis was down.
+So the app crashed while trying to say that Redis was down. And it stayed down after Redis came back.
 
 I [reported it](https://github.com/directus/directus/issues/28634) with a fix. It's still open.
 
