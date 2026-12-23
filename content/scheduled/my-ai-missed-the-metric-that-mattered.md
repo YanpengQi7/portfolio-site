@@ -24,7 +24,7 @@ I gave it three sets of metrics:
 
 - **API metrics:** health check, queue length, response codes, time to first token.
 - **Better API metrics:** the same, but counting only chat requests.
-- **Engine metrics:** also tokens per second, and a check that makes the engine produce a token.
+- **Engine metrics:** also tokens per second, and a check that the engine itself has to answer.
 
 ## A result I almost published
 
@@ -42,7 +42,7 @@ The better query failed both. It only works when there is traffic, and when the 
 
 ## The 1 of 3
 
-The last cell made no sense. The engine metrics include the check that makes a token, and that check was failing. The answer was right there. Why did the assistant miss it?
+The last cell made no sense. The engine metrics include the check that the engine must answer, and that check was failing. The answer was right there. Why did the assistant miss it?
 
 Because it never saw it.
 
