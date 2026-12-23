@@ -1,7 +1,7 @@
 ---
 title: The Model Server Came Back. The Users Were Still Waiting.
 subtitle: I broke one of two LLM servers on purpose. The outage was short. The queue it left behind was not.
-date: 2027-01-05
+date: 2027-02-02
 readingTime: 5 min read
 tags:
   - AI Infrastructure
