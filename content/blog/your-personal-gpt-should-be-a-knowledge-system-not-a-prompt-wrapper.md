@@ -1,8 +1,8 @@
 ---
 title: Your Personal GPT Should Be a Knowledge System, Not a Prompt Wrapper
-subtitle: I built two versions of a personal assistant — a clever prompt and a real retrieval system. Only one of them was still useful three months later.
-date: 2025-05-09
-readingTime: 8 min read
+subtitle: A system prompt sets the tone. A useful personal assistant also has to find the right material in your own notes.
+date: 2026-04-23
+readingTime: 5 min read
 tags:
   - Personal AI
   - Retrieval
@@ -12,78 +12,66 @@ featured: false
 
 # Your Personal GPT Should Be a Knowledge System, Not a Prompt Wrapper
 
-The first "personal AI" I built for myself was a system prompt. About 1,200 words of "you are a helpful assistant who knows my work style, prefers concise replies, knows I'm an engineer working on AI infrastructure, and writes the way I write." I put it in a custom GPT, used it for two weeks, and then stopped using it. It was a marginally more pleasant ChatGPT.
+"I want my own GPT" can mean two things. One is an assistant with a certain style: a long system prompt that describes who you are and how you like to write. The other is an assistant that can answer questions about your own notes, documents and projects.
 
-The second version was different. Notes from Obsidian indexed nightly into a vector store. A small retrieval layer that pulled the relevant chunks before generation. A calendar tool. A "what did I write about this last month" lookup. The persona was 80 words instead of 1,200. I still use it.
+The first takes an afternoon. The second is the useful one, and most of the work in it is retrieval.
 
-The persona is the smallest part of a useful personal AI. The thing that makes it useful is whether it can find the right material in your own work at the moment you ask. That's a retrieval system, not a prompt. The teams who confuse the two ship things that demo well and decay fast.
+## What a system prompt cannot do
 
-## Why the persona-only version decays
+A system prompt can make answers shorter, more direct, or closer to your style. It does not know what you know.
 
-The thing a system prompt can do is shape style. It can make the output more concise, more direct, more in your voice. It can't help with the actual work problem: I am asking the assistant a question that depends on things I know that the model doesn't.
+Think of the questions you would ask a personal assistant. What did I decide about this project last quarter? Which question did I leave open? What have I written about this topic? With only a system prompt, you have to find the notes and paste them in. You do the search, and the model does the writing.
 
-The reason I stopped using the first version was that every useful question I had — "what did I decide about X last quarter," "what's the open thread I left on Y," "summarize what I've written about Z" — required me to paste context into the prompt manually. At which point the model is doing the easy part (writing the answer) and I'm doing the hard part (finding the material). That's not an assistant. That's a typewriter.
+A knowledge system turns that around. It finds the material, and the model writes an answer from it.
 
-The second version inverts this. The retrieval layer does the finding. The model does the writing. The persona just makes the writing tolerable.
+The chat on this site is a small example. It [splits the site's Markdown files into paragraphs, scores them by keyword overlap with the question](https://github.com/YanpengQi7/portfolio-site/blob/main/lib/ai/retrieval.ts), and puts the best matches into the prompt. It uses no embeddings. For a few dozen files about one person, that is a reasonable start. A collection of notes from several years needs more.
 
-## The architecture, drawn at the right altitude
+## A simple architecture
 
-The version I run now is small enough to fit in a few hundred lines, but the boxes matter:
+For notes in Markdown, five parts are enough:
 
-- **Ingestion.** Obsidian vault → markdown parsed → chunked by heading → embedded → upserted into a vector store with metadata (file, heading path, last-modified). Runs nightly via a cron. Skips unchanged files via content hash.
-- **Retrieval.** Hybrid: BM25 over the same chunks, dense over embeddings, fused with reciprocal rank fusion. Filters by metadata when the query is scoped ("notes from this quarter," "things tagged #project-x").
-- **Tools, narrow ones.** `find_note`, `summarize_note`, `list_recent_writing`, `get_calendar_today`. Each tool returns structured data with explicit fields. No "do anything" general-purpose tool.
-- **Generation.** The model is given the retrieved chunks, the user's question, and a short persona. It is told explicitly to cite the file it pulled each claim from. If the retrieved context doesn't answer the question, it says so rather than improvising.
-- **Memory, deliberate.** Conversation history is short and per-session. Saved preferences ("when I ask for a draft, write it in 200-300 words") are stored separately and explicit. Nothing learns "implicitly" from my chats and surfaces it later — that's the pattern that produces the spookiest failure modes.
+- **Ingestion.** Read the files, split them at the headings, and store each chunk with its file name, heading path and date. A scheduled job repeats this for files whose content hash changed.
+- **Retrieval.** Keyword search and embeddings, merged into one list. Filters for date and tags run before the ranking.
+- **A few narrow tools.** For example `find_note`, `summarize_note` and `get_calendar_today`. Each returns structured data.
+- **Generation.** The model gets the question, the retrieved chunks and a short description of the style. It names the file behind each claim. If the notes do not contain the answer, it says so.
+- **Preferences.** A small file with explicit settings, for example "drafts have 200 to 300 words".
 
-That's it. There's no agentic loop, no self-critique pass, no "the assistant decides which tool to use next" cleverness. The boring shape is the part that keeps working.
+There is no planning loop and no agent that decides on its next step. Add those when a real task needs them.
 
-## Memory is where personal AIs most often go wrong
+## Keep three kinds of memory apart
 
-The "let the assistant remember everything" framing is a bad memory system disguised as a good one. Three things get mixed together that shouldn't be:
+"It remembers everything" sounds good and causes trouble, because it mixes three different things:
 
-- **Durable knowledge.** Your notes, your documents, your projects. This is what you want the assistant to *reason over*. It's a corpus, not a memory.
-- **Session state.** The current conversation, including refinements and corrections inside it. Short, ephemeral, scoped to one task.
-- **Stable preferences.** "I prefer markdown over prose." "When I ask for a summary, aim for 150 words." These are deliberate and explicit, and they shouldn't change because the model inferred something from a chat last week.
+- **Knowledge.** Your notes and documents. The assistant looks them up when needed.
+- **Session state.** The current conversation, with its corrections. It ends with the task.
+- **Preferences.** Stable choices that you made on purpose, such as "use Markdown" or "keep summaries under 150 words".
 
-The pattern that produces the "why does it remember that?" moments is fuzzing those three together into one memory layer. The fix is keeping them separate at the storage layer, not just in your head.
+If all three end up in one store, a remark from one conversation can appear in another, and you cannot tell where it came from. Store them separately. Nothing should move from a session into permanent memory unless you say so.
 
-The assistant should know the durable knowledge by retrieving it on demand. It should have the current session in working memory. It should have stable preferences loaded as configuration. Nothing else should persist between sessions without explicit opt-in.
+## Spend the effort on retrieval
 
-## Retrieval is the product
+If the assistant finds the wrong note, a better prompt does not help. These points matter most:
 
-If the assistant can't surface the right material at the right time, the rest of the system is decorative. That's where the engineering effort should go.
+- **Split at headings.** Notes already have sections. Put the heading path at the start of each chunk, so that a short paragraph keeps its topic.
+- **Use metadata.** For "what did I write last week about onboarding", filter by date first and rank afterwards. The date is usually not in the text.
+- **Combine two search methods.** Embeddings help with "what did I say about retrieval quality". Keyword search helps with "find the note about `pgvector`". [Why RAG quality is mostly retrieval design](/blog/rag-quality-is-mostly-retrieval-design) explains this in more detail, with published numbers.
+- **Keep the index fresh.** For personal notes, a nightly update of the changed files is usually enough. Without any update, the assistant answers from old notes and gives no sign of it.
 
-The things that have moved the needle for my own system, in order of impact:
+## Keep the tools narrow
 
-- **Chunking by heading, not by token count.** Markdown notes have natural section boundaries. Splitting at heading boundaries with the heading path prepended to each chunk made retrieval recall go up substantially compared to my first "split every 500 tokens" version. The heading carries the topic; the body carries the content.
-- **Metadata-aware retrieval.** Last-modified date, tags, source path. When I ask "what did I write last week about onboarding," I want the retriever to filter before it ranks, not to hope the date shows up in the chunk text.
-- **Hybrid search.** Dense embeddings handle "what did I say about retrieval quality." BM25 handles "find the note about `pgvector`." Both, fused, handles real queries that have one of each.
-- **Source freshness.** A nightly re-embed of changed files is enough. Doing this in real time is overkill for a personal system; doing it never means stale notes sit in the index for weeks.
+A general tool such as `query_database` or `execute_command` leaves the model to guess what is possible. A narrow tool describes one job:
 
-I'd spend retrieval-engineering effort here before I'd spend it on a fancier prompt. The prompt has to be reasonable. The retrieval is what makes the assistant correct.
+- `get_calendar_events_for(date_range)` instead of `query_calendar(arbitrary_request)`
+- `summarize_note(file_path, target_length)` instead of `process_document(prompt)`
+- `find_notes_matching(query, date_range, tags)` instead of `search(everything)`
 
-## Tools should be narrow on purpose
+Narrow tools are easier to test, and a failure is easier to understand. The price is that a new job needs a new tool. That is acceptable, because it makes you define the job.
 
-The temptation is to give the assistant a big general-purpose `query_database` or `execute_command` tool and let it figure things out. That's the path to brittleness.
+## Four questions to test your system
 
-The tools that work, in my experience, are small and shaped like the actual job:
+- **What is it based on?** "My notes folder, indexed last night, split by heading" is an answer. "It learns about me over time" is not.
+- **What can it do?** There should be a list of tools with defined inputs.
+- **What does it remember between sessions?** You should be able to open the file and read it.
+- **How do you know that it helps?** Keep a small set of questions with the note that should be found for each. Run it after every change to the index. Also note how often you had to search by hand after asking.
 
-- `get_calendar_events_for(date_range)` — not `query_calendar(arbitrary_request)`.
-- `summarize_note(file_path, target_length)` — not `process_document(prompt)`.
-- `find_notes_matching(query, date_range, tags)` — not `search(everything)`.
-
-Narrow tools are easier to test, easier to debug when they fail, and harder for the model to misuse. The cost is that you have to add a new tool when you have a new job, which forces you to think about what the job actually is. That's the right cost.
-
-## The honest test of whether you've built a knowledge system or a prompt wrapper
-
-Four questions. If the answers are concrete, it's a knowledge system. If they're fuzzy, it's still a wrapper.
-
-- **What corpus is it grounded on?** "My Obsidian vault as of last night, ~3,400 notes, indexed by heading-bounded chunks with metadata." Good. "It learns my stuff over time." That's a wrapper.
-- **What can it actually do?** A list of named tools, each with a specific input shape. Good. "It can do whatever I ask, I guess." Wrapper.
-- **What does it remember between sessions?** "Three named stable preferences and zero implicit memory." Good. "Conversational context, mostly." Wrapper.
-- **How do you know when it helped?** "I check retrieval recall on a small eval set monthly, and I track how often I have to manually find the source after asking." Good. "It feels useful." Wrapper.
-
-The wrapper version is fun to build. It's not the same thing as a personal AI that earns daily use. The thing that earns daily use is boring: a clean ingestion pipeline, a good retrieval layer, a few narrow tools, and a short persona that gets out of the way.
-
-If you build the retrieval well, the rest of the system stops needing to be clever. That's usually the sign that the architecture is right.
+If the answers are vague, it is still a prompt wrapper. That can be fun to build, but it will not know your work.

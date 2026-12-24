@@ -1,8 +1,8 @@
 ---
 title: Model Routing Is a Product Decision, Not Just an Optimization
-subtitle: A real routing layer cut my last project's LLM bill by 62%. The reason it worked was not the cheaper model — it was admitting which calls didn't deserve the expensive one.
-date: 2025-11-16
-readingTime: 6 min read
+subtitle: The router is easy to build. Deciding which calls need the best model is the work.
+date: 2026-04-23
+readingTime: 5 min read
 tags:
   - Model Routing
   - AI Product
@@ -12,75 +12,76 @@ featured: true
 
 # Model Routing Is a Product Decision, Not Just an Optimization
 
-Almost every "we need to add model routing" conversation I've been in started as a cost conversation and ended somewhere else. The cost framing makes sense — the bill is the thing that prompts the meeting — but it leads to bad routing.
+Model routing means that different calls in a product go to different models. The topic usually comes up because of the bill. Cost is a good reason to start, but it does not tell you which calls can use a cheaper model.
 
-Routing only works if you've decided which calls in your product actually need a frontier model and which ones were getting it by accident. That's a product question. The cost saving is a side effect of answering it honestly.
+That depends on what each call does for the user, and on what happens when it is wrong. Those are product questions. The saving follows from the answers.
 
-## The numbers from one rollout
+## A worked example
 
-On the last system where I shipped a routing layer end-to-end, we were serving a research-assistant workflow with seven distinct LLM calls per session: intent classification, query rewriting, two retrieval reranks, a synthesis call, a critique pass, and a "next-step" suggestion.
+Say a research assistant makes seven model calls per session, and all of them use a frontier model. Let the whole session cost 100 units. Assume that a mid-tier model costs a third as much for the same call, and a small model a tenth.
 
-All seven were hitting GPT-4-class models when I started. The breakdown by call after routing:
+| Step | Cost, all frontier | Routed to | Cost after routing |
+|---|---:|---|---:|
+| Classify the intent | 10 | small | 1 |
+| Rewrite the query | 10 | small | 1 |
+| Rerank results (2 calls) | 20 | small | 2 |
+| Write the answer | 40 | frontier | 40 |
+| Critique the answer | 15 | mid | 5 |
+| Suggest a next step | 5 | small | 0.5 |
+| **Total** | **100** | | **49.5** |
 
-| Step | Before | After | % of session cost (before / after) |
-|---|---|---|---|
-| Intent classify | frontier | small (Haiku-tier) | 9% → 0.4% |
-| Query rewrite | frontier | small | 7% → 0.3% |
-| Rerank ×2 | frontier | embedding + small | 22% → 1.1% |
-| Synthesis | frontier | frontier | 38% → 73% |
-| Critique | frontier | mid-tier | 16% → 19% |
-| Next-step | frontier | small | 8% → 6% |
+All of these numbers are assumptions. Put in your own token counts and prices. The pattern is what matters: the cost falls by about half, and the step that the user reads still uses the best model. Its share of the cost goes from 40% to 81%.
 
-Total cost per session dropped 62%. p95 end-to-end latency dropped 31%, mostly because the small-model calls were 4-8x faster on the short prompts they were getting. Quality on the user-visible synthesis output, measured against a 200-prompt eval set with pairwise human preference, was statistically indistinguishable from the frontier-only baseline.
+The table says nothing about quality. That needs an eval for each step that changed, with the same inputs before and after.
 
-The synthesis step did get more expensive in absolute terms, because we started giving it a slightly longer context and one extra critique loop with the saved budget. That was the right tradeoff. The places we cheaped out were the places no human would have noticed.
+Published results show that large savings are possible. The authors of [RouteLLM](https://arxiv.org/abs/2406.18665) report that their routers cut costs by more than two times in some cases without lower response quality on their benchmarks. Your own result depends on your calls.
 
 <figure class="my-10">
 <svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" class="w-full rounded-xl border border-white/10 bg-white/[0.02]">
   <g font-family="ui-sans-serif, system-ui" fill="#cbd5e1" font-size="11">
-    <text x="360" y="28" text-anchor="middle" font-size="13" fill="#e2e8f0" font-weight="600">Tier by task shape, not by uniform default</text>
+    <text x="360" y="28" text-anchor="middle" font-size="13" fill="#e2e8f0" font-weight="600">Choose the tier by the kind of task</text>
     <g transform="translate(40,60)">
       <rect width="190" height="140" rx="12" fill="oklch(0.7 0.16 160 / 12%)" stroke="oklch(0.7 0.16 160 / 50%)"/>
       <text x="95" y="26" text-anchor="middle" font-size="13" fill="#e2e8f0" font-weight="600">Small tier</text>
       <text x="95" y="46" text-anchor="middle">classify · extract · rewrite</text>
-      <text x="95" y="64" text-anchor="middle" fill="#94a3b8">verifiable in code</text>
+      <text x="95" y="64" text-anchor="middle" fill="#94a3b8">can be checked in code</text>
       <text x="95" y="82" text-anchor="middle" fill="#94a3b8">user never sees raw output</text>
-      <text x="95" y="112" text-anchor="middle" font-size="12" fill="oklch(0.8 0.16 160)">~$0.001 / call</text>
+      <text x="95" y="112" text-anchor="middle" font-size="12" fill="oklch(0.8 0.16 160)">lowest cost per call</text>
     </g>
     <g transform="translate(265,60)">
       <rect width="190" height="140" rx="12" fill="oklch(0.65 0.16 280 / 12%)" stroke="oklch(0.65 0.16 280 / 50%)"/>
       <text x="95" y="26" text-anchor="middle" font-size="13" fill="#e2e8f0" font-weight="600">Mid tier</text>
-      <text x="95" y="46" text-anchor="middle">critique · planning · rerank</text>
-      <text x="95" y="64" text-anchor="middle" fill="#94a3b8">structured but model-limited</text>
-      <text x="95" y="82" text-anchor="middle" fill="#94a3b8">internal-facing</text>
-      <text x="95" y="112" text-anchor="middle" font-size="12" fill="oklch(0.78 0.16 280)">~$0.01 / call</text>
+      <text x="95" y="46" text-anchor="middle">critique · planning</text>
+      <text x="95" y="64" text-anchor="middle" fill="#94a3b8">needs some reasoning</text>
+      <text x="95" y="82" text-anchor="middle" fill="#94a3b8">used inside the pipeline</text>
+      <text x="95" y="112" text-anchor="middle" font-size="12" fill="oklch(0.78 0.16 280)">medium cost per call</text>
     </g>
     <g transform="translate(490,60)">
       <rect width="190" height="140" rx="12" fill="oklch(0.72 0.18 30 / 12%)" stroke="oklch(0.72 0.18 30 / 50%)"/>
       <text x="95" y="26" text-anchor="middle" font-size="13" fill="#e2e8f0" font-weight="600">Frontier tier</text>
       <text x="95" y="46" text-anchor="middle">synthesis · final answer</text>
-      <text x="95" y="64" text-anchor="middle" fill="#94a3b8">user-visible and hard to verify</text>
-      <text x="95" y="82" text-anchor="middle" fill="#94a3b8">errors compound downstream</text>
-      <text x="95" y="112" text-anchor="middle" font-size="12" fill="oklch(0.8 0.18 30)">~$0.05+ / call</text>
+      <text x="95" y="64" text-anchor="middle" fill="#94a3b8">user reads it, hard to verify</text>
+      <text x="95" y="82" text-anchor="middle" fill="#94a3b8">later steps build on it</text>
+      <text x="95" y="112" text-anchor="middle" font-size="12" fill="oklch(0.8 0.18 30)">highest cost per call</text>
     </g>
-    <text x="360" y="222" text-anchor="middle" fill="#64748b" font-size="10">Tier prices illustrative; ratios are what matters.</text>
+    <text x="360" y="222" text-anchor="middle" fill="#64748b" font-size="10">A starting point. An eval per task decides where a call really belongs.</text>
   </g>
 </svg>
 </figure>
 
-## The deciding question is failure containment
+## Ask what catches the error
 
-When I'm staring at a list of model calls and trying to figure out which tier each belongs in, the actual question I ask is: *if this call gets it wrong, what catches it?*
+For each call, ask: *if this call is wrong, what catches it?*
 
-If the answer is "the next step in the pipeline validates the shape" or "a regex confirms the structure" or "we re-run with a fallback at higher temperature," I'm comfortable putting it on a smaller model. The failure is contained. The user never sees it.
+If the next step validates the format, or a rule in code checks the result, or a failed check triggers a retry on a better model, a small model is a reasonable choice. The error stays inside the pipeline.
 
-If the answer is "the human user sees the output and decides," I want the frontier model. Or I want the smaller model with an explicit verification step. Either way I'm paying for confidence on that one.
+If the user is the first one who can notice the error, use the better model, or add a check before the output is shown.
 
-The calls I most regret cheaping out on, every single time, are the ones where a small model wrote something that looked plausible, the system shipped it through, and a human had to debug *why their thing wasn't working* three days later.
+The risky case is in between: a small model writes something plausible but wrong, the pipeline accepts it, and the error shows up much later. Then someone has to trace it back through several steps. When you move a call to a smaller model, look for this case first.
 
-## Tagging beats heuristics
+## Tag calls by task
 
-What turned routing from "a clever if/else" into something I could actually operate was tagging every call by job, not by token count or latency budget. The router became a lookup table.
+Give every model call a tag that names its job. Routing then becomes a lookup table:
 
 ```ts
 type CallTag =
@@ -91,6 +92,7 @@ type CallTag =
   | 'critique-draft'
   | 'extract-structured'
 
+// Example values
 const route: Record<CallTag, { model: string; maxTokens: number; tempCap: number }> = {
   'classify-intent':     { model: 'haiku',  maxTokens: 64,  tempCap: 0 },
   'rewrite-query':       { model: 'haiku',  maxTokens: 128, tempCap: 0.2 },
@@ -101,27 +103,27 @@ const route: Record<CallTag, { model: string; maxTokens: number; tempCap: number
 }
 ```
 
-The shape matters less than the discipline. Every call has a tag. Every tag has a documented choice. When someone wants to change the routing for `synthesize-answer`, they're proposing a product change, not editing a config file.
+Every tag has one documented choice. A change to `synthesize-answer` is visible as a product change and can be reviewed as one.
 
-The version of this I see go wrong is when teams route by prompt length, or by some learned classifier on the input. That's clever and it tends to drift. Tags survive because they're attached to *what the code is asking for*, not what the input happens to look like today.
+The alternative is to route by the input, with rules on prompt length or a learned classifier. RouteLLM is an example of the learned kind. It can find savings within one task, because some questions are easier than others. It is also one more model to evaluate and keep up to date. I would start with tags, since they follow from what the code asks for, and add input-based routing only for a tag with enough volume to justify it.
 
-## Measure the decision, not the dispatch
+## Measure whether the choice was right
 
-A routing layer that only logs "called Haiku" isn't observable. I want to know whether the decision was a good one.
+A log that says "called the small model" does not tell you whether that was a good idea. Four numbers per tag do:
 
-The dashboard I keep on a routing system has four panels:
+- **Cost per session.**
+- **Eval score**, with a rubric for that task. A classification and a written answer need different criteria.
+- **Fallback rate.** How often did the output fail its check and go to a better model?
+- **Correction rate.** For output that users see, how often did a person change or reject it?
 
-- Cost per session, broken down by tag.
-- Eval score per tag, against a tag-specific rubric. Synthesis and classify are not graded the same way.
-- Fallback rate per tag — how often the small model output failed validation and triggered a frontier retry.
-- Human-override rate on user-visible outputs.
+The fallback rate is a useful early warning. If it rises after a release, either the inputs changed or the prompt did. You can see that before users complain.
 
-The fallback-rate panel is the one that catches mistakes earliest. If a tag's fallback rate creeps from 2% to 8% over a release, the small model is no longer good enough for that job — either the upstream input distribution shifted, or someone changed the prompt. Either way I want to know before the cost savings turn into a quality problem.
+## "Just use the best model everywhere"
 
-## Where I'd push back on the "use one model for everything" instinct
+The argument is that engineering time costs more than tokens. For a product with one or two calls per action, that is often right.
 
-I hear "just use the best model everywhere, engineer time is more expensive than tokens" a lot. It's a real argument and it's wrong in a specific way.
+With more calls it gets weaker. Costs add up per call, and so does latency when the calls run one after the other. Moving the short internal steps to a faster model leaves more of the time budget for the answer that the user is waiting for.
 
-Once your product has more than a few calls per user-visible action, the cost stops being incidental and the latency adds up. Seven serial frontier calls is two-plus seconds of wall clock even with the fast tier. That's a worse user experience than one synthesis call with six small ones in front. The routing isn't just about the bill — it's about which call gets the latency budget at the end.
+## Summary
 
-Routing well is one of the most underrated forms of product design in LLM apps. The teams that do it think more clearly about their own workflow than the ones who don't, because they had to decide what each step is actually for.
+List the calls in your product. For each one, write down what it does for the user and what catches its errors. Choose the model from that, tag the call, and measure. Even if you end up with a single model, you will know why each step exists.

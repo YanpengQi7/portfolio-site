@@ -1,8 +1,8 @@
 ---
 title: Agent Systems Need Evals Before They Need More Tools
-subtitle: I've watched two teams add web search, memory, and planning loops to fix what was actually a retrieval-prompt bug. Both took six weeks. The eval would have taken two days.
-date: 2026-02-11
-readingTime: 7 min read
+subtitle: Every tool adds a step that can fail. An eval shows which step is failing now.
+date: 2026-04-23
+readingTime: 5 min read
 tags:
   - Agents
   - Evals
@@ -12,70 +12,68 @@ featured: true
 
 # Agent Systems Need Evals Before They Need More Tools
 
-The fastest way I know to tell whether an agent system is real is to ask the team what their eval suite looks like. If the answer is some variant of "we've been trying it on a few examples and it feels better," the system isn't real yet — it's a demo that hasn't met its first regression.
+When an agent gives bad answers, a common reaction is to add something: web search, memory, a planning loop, a self-critique pass. Each addition is one more step that can fail. If nobody has measured which step fails today, nobody can tell whether the addition helped.
 
-I've watched two different teams in the last year respond to "the agent gives bad answers sometimes" by adding tools. One added a web-search step. The other added a planning loop and a memory layer. Both shipped after about six weeks. Both still gave bad answers sometimes, in slightly more sophisticated ways. In both cases the actual problem was a single retrieval call returning the wrong chunk for a class of queries, which a two-day eval pass would have located within the first hour.
+This post explains why agents are hard to debug without evals, what a small eval suite contains, and what to check before adding a tool.
 
-More tools is the wrong reflex. It's the LLM-engineering equivalent of adding microservices to fix a monolith bug.
+## Errors multiply across steps
 
-## Why agent systems are uniquely hard to debug without evals
+A single LLM call has one place to be wrong. An agent has one in every step.
 
-A single LLM call has one place to be wrong. An agent has every step.
+Take an agent with four steps: retrieve, plan, act, summarize. Assume that the steps fail independently and that one wrong step makes the answer wrong. If each step is right 90% of the time, the whole run is right 0.9⁴ ≈ 66% of the time. At 95% per step it is 0.95⁴ ≈ 81%. A fifth step that is also right 90% of the time brings the first figure down to 0.9⁵ ≈ 59%.
 
-A four-step agent — retrieve, plan, act, summarize — with 90% step accuracy has 0.9⁴ ≈ 66% end-to-end accuracy. With 95% step accuracy that's 81%. The step that's failing is invisible from the final output, because the next step usually papers over it with something fluent. By the time you read the answer, the system has constructed a coherent story around whatever it did, including the wrong things.
+Real steps are not fully independent, so this is an illustration and not a prediction. The direction still holds: more steps need better steps.
 
-The only way out of this is to score the intermediate steps separately. Otherwise you're debugging the final answer, which is the worst place to debug.
+The final answer often hides the step that failed. The last step writes fluent text about whatever it was given, even when it was given the wrong document. That is why the steps in between need their own scores.
 
-## What a minimum eval suite actually looks like
+## What a small eval suite contains
 
-I think of an eval suite for an agent as three things, and you need all three before adding capability is honest.
+**Scenarios.** Anthropic's guide to agent evals says that [20 to 50 simple tasks drawn from real failures](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) are a good start. The mix matters. An incident-analysis agent, for example, could have five database scenarios, five network scenarios, five authentication scenarios, five inputs in an odd format, and five cases that are known to be hard. A set with only easy cases can catch a regression, but it cannot show where the agent is weak.
 
-**A scenario set, large enough to break things.** Not three examples. At least 20-30, picked to span the failure modes you've already seen plus the ones you're worried about. The mix matters more than the count — five database scenarios, five network, five auth, five edge cases on input format, five known-hard. A scenario suite that's all happy-path is just a regression test for vibes.
+**A rubric with anchors.** "Rate this from 1 to 5" means something different to every grader. Write down what a 1 looks like and what a 5 looks like for each dimension. For "specificity", a 1 could be "check the logs" and a 5 could be a command with the right flags that can be pasted into a terminal. The [post about my incident-report rubric](/blog/i-scored-my-llm-incident-reports-against-a-rubric) shows a complete example.
 
-**A rubric with concrete anchors per dimension.** Generic "rate this 1-5" doesn't converge between runs or between graders. I wrote about this in more detail in [the incident-report rubric post](/blog/i-scored-my-llm-incident-reports-against-a-rubric) — the short version is that you need to write down what a 1 looks like and what a 5 looks like for each dimension, in concrete terms. "Specificity" anchored at 1 = "check the logs" and at 5 = a copy-pasteable command with the right flags.
+**Scores per step.** Did retrieval return the right document? Did the planner pick the right tool? Did the last step use the evidence it was given? If the only result is "good answer" or "bad answer", it does not tell you where to look.
 
-**Step-level scoring, not just final answer.** Did retrieval surface the right document? Did the planner pick the right tool? Did the synthesizer use the cited evidence or freelance? If the only number you have is "final output good/bad," you can't tell which step regressed.
+Use the outcome to decide pass or fail. The same guide says that it is [often better to grade what the agent produced, not the path it took](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents), because a fixed sequence of steps is too brittle as a test. Step scores have a different job. They locate the failure.
 
-## The reflex I see most often, and why it goes wrong
+## What happens when the tool comes first
 
-Team has an agent. Agent fails on some queries. The instinct is: it must need more context, more tools, more steps. Add web search. Add a self-critique pass. Add a longer planning prompt.
+Here is a hypothetical case. An agent answers some questions wrongly because retrieval returns an outdated version of a document. The team does not know that. It adds a web-search step.
 
-What happens next, almost every time:
+- The few examples that people looked at may improve.
+- Other inputs may get worse, and nobody is checking them.
+- Each request now makes more model calls, so latency and cost go up.
+- The outdated document is still in the index.
+- The next wrong answer has one more step to search through.
 
-- The new step works on the failing examples someone showed in the meeting.
-- It breaks something else nobody was looking at.
-- Latency goes up 40-80% because there are more LLM calls in the path.
-- Cost goes up similarly.
-- The next "the agent is wrong" ticket comes in two weeks, and now the system has six steps to debug instead of four.
+With an eval, the order is different. The team writes 25 scenarios and scores the current agent. The failures cluster in retrieval, on one class of questions. The team removes the outdated document and runs the same scenarios again. The scores show whether the fix worked and whether anything else changed.
 
-The version of this story where it ends well looks different. The team writes 25 scenarios, scores the current agent against a rubric, and finds out that the failures cluster in one place — usually retrieval, usually a specific class of inputs. They fix the one thing. Numbers move on the eval. They ship.
+## How to read the scores
 
-The eval is what makes the second version possible. Without it, you can't tell whether the new tool helped, because you have no baseline.
+**Look at the dimensions, not only the average.** Say two systems both average 3.4 over two dimensions. The first has 4.2 for specificity and 2.6 for correctness. It is precise and often wrong. The second has 2.1 for specificity and 4.7 for correctness. It is right and too vague to act on. They need different fixes, and the average hides that.
 
-## What I've found when I actually do the scoring
+**Do not trust an LLM judge blindly.** The [MT-Bench paper](https://arxiv.org/abs/2306.05685) describes position, verbosity and self-enhancement biases in LLM judges. A long and well-organized wrong answer can score too high. One guard is a cap: if correctness is below 3, the overall score cannot be above 3. Another is to have people score a sample and compare.
 
-A few patterns I keep seeing once a rubric is in place on a real system:
+**Repeat each scenario.** Model outputs vary between runs. If you run every scenario once, a difference between two versions can be chance. Run each one several times and report the spread next to the mean.
 
-- The aggregate "average score 3.4" hides everything. Useful information is in the per-dimension and per-scenario breakdown. "Specificity 4.2, domain-correctness 2.6" tells you the model is articulate and wrong, which is a very different problem from "Specificity 2.1, domain-correctness 4.4," which is correct and unreadable.
-- Fluent failures score higher than they should. An LLM-judge will give a well-organized wrong answer a 3.5 because it looks complete. The fix is veto-style scoring — if domain-correctness is below 3, the overall is capped at 3. Otherwise the polish carries the day.
-- Same prompt, same scenario, scores drift across runs even at temperature 0.2. If you don't run N≥3 repeats and report the std-dev, you'll convince yourself things changed when they didn't.
+## Production shows the cases you missed
 
-None of those are obvious without measurement. All of them affect what you do next.
+An offline suite catches regressions on cases you already know. It cannot contain a failure that nobody has thought of.
 
-## Offline isn't enough; production tells you what your scenarios missed
+A simple loop covers that:
 
-The offline suite catches regressions. It doesn't catch the failures you didn't think of. The production signal does.
+- Sample real sessions, with personal data removed, into a review queue.
+- Score them with the same rubric, on a fixed schedule.
+- When a new kind of failure appears, add it to the suite as a scenario.
 
-The minimal version of that loop:
+The suite grows over time. That is expected.
 
-- Sample 1-2% of real user sessions, anonymized, into a review queue.
-- Score them against the same rubric on a weekly cadence.
-- When a new failure mode shows up that the offline suite doesn't cover, add it as a scenario.
+## Before adding a tool
 
-The offline suite grows over time. That's a sign the system is being learned from, not a sign that something's wrong.
+1. Write about 20 scenarios for the current system.
+2. Score them, per step.
+3. Find out where the failures are.
+4. Add the tool only if a missing capability is the cause.
+5. Run the same scenarios again and compare.
 
-## What I'd say to someone about to add another tool
-
-Before adding a tool, write 20 scenarios that exercise the current system, score them, and find out where the failures actually live. If the answer is "we have no idea, we just know it's wrong sometimes," that's not a tool problem. That's the part you have to fix first, because adding a tool to an unmeasured system just hides the regression you're about to ship.
-
-The agent systems I trust aren't the ones with the most capability. They're the ones whose teams can tell me, in numbers, what success looks like, how often they hit it, and what fails when they don't.
+If the answer to step 3 is "we don't know, it is just wrong sometimes", start there. A new tool in a system without measurements makes the next failure harder to find.

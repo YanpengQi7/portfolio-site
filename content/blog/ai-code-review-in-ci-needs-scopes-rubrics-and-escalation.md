@@ -1,8 +1,8 @@
 ---
 title: AI Code Review in CI Needs Scopes, Rubrics, and Escalation
-subtitle: A bot that comments on everything with equal confidence is worse than no bot at all. I have the noisy-PR receipts to prove it.
-date: 2024-06-18
-readingTime: 8 min read
+subtitle: A bot that comments on everything gets ignored. Narrow scopes, written criteria and a posting threshold keep the useful findings visible.
+date: 2026-04-23
+readingTime: 5 min read
 tags:
   - CI/CD
   - Code Review
@@ -12,24 +12,22 @@ featured: false
 
 # AI Code Review in CI Needs Scopes, Rubrics, and Escalation
 
-The first time I shipped an AI reviewer into a real CI pipeline, it commented on 17 things per pull request on average. Most of them were variants of "consider adding a comment here" and "this function could be clearer." Within two weeks, engineers were collapsing the bot's review section before reading it. Within four weeks, two real findings — one a SQL injection in a new endpoint, one a missing `await` in an error path — were buried in the noise and merged anyway.
+The main risk of an AI reviewer is noise. If most of its comments say "consider adding a comment here", people stop reading them. Then a real finding, such as an SQL injection in a new endpoint, gets skipped along with the rest.
 
-The bot wasn't wrong about everything. It was wrong about confidence calibration, which is worse. A reviewer that cries wolf 16 times trains the team to ignore the seventeenth comment, which was the one that mattered.
+Static analysis tools had this problem first. Google's book on software engineering describes how its Tricorder platform handles it. An issue counts as an [effective false positive](https://abseil.io/resources/swe-book/html/ch20.html) if developers took no positive action after seeing it. New checks must stay below 10% of those, and an analyzer with too many "Not useful" clicks can be switched off. An AI reviewer deserves the same standard.
 
-I've rebuilt this kind of system three times since. The version that works is narrower, more opinionated, and quieter. Here's what changed.
+This post describes a design that aims for it: one narrow scope per prompt, a written rubric, a threshold for posting, and a log of what people did with each finding.
 
-## Constrain the scope before constraining the prompt
+## Limit the scope before you improve the prompt
 
-The first instinct is to write a better prompt. That's the wrong layer. The more useful intervention is upstream: don't ask the model to review the diff for "quality." Ask it to look for one named class of issue at a time.
+Asking a model to review a diff "for quality" invites comments on everything. Ask for one named class of issue at a time. Four scopes that can run separately, each with its own prompt:
 
-The four scopes I run separately, with separate prompts and separate evaluators:
+- **Security.** New authentication code, secret handling, input validation before privileged operations, anything that builds an SQL query.
+- **Concurrency and error handling.** Async code, retries, transaction boundaries. These bugs often pass CI and show up under load.
+- **API contracts.** Renamed fields, changed response shapes, removed endpoints. The author of the diff may not know every consumer.
+- **Operability.** Logs that could leak a secret, wrong log levels, error messages that do not help the person on call.
 
-- **Security-sensitive changes.** New auth code, secret handling, input validation on privileged operations, anything touching a SQL query string. Strong prior: any finding here is worth a human look.
-- **Concurrency and error handling.** Async patterns, retry logic, transactional boundaries. The class of bugs that doesn't fire in CI and fires in production.
-- **API contract changes.** Renamed fields, changed response shapes, removed endpoints. Catches breaking changes to consumers the diff author may not know about.
-- **Operability.** Logging that's about to leak a secret, log levels misused, error messages that won't help on-call.
-
-These don't overlap much and they don't compete for budget in the prompt. Each scope's prompt knows what it's looking for and what it's explicitly *not* responsible for. Style isn't on the list. "Code could be clearer" isn't on the list. Existing humans are fine at those.
+Each prompt says what it looks for and what it does not cover. Style is not on the list. Linters and human reviewers handle it.
 
 ```ts
 type ReviewScope = 'security' | 'concurrency' | 'api-contract' | 'operability'
@@ -44,13 +42,11 @@ type Finding = {
 }
 ```
 
-The shape matters because the downstream behavior in CI depends on it. A `block` security finding can fail the build. A `note` operability finding can be summarized in a collapsed section. Without per-finding severity and scope, CI can't make that decision.
+The structure matters because CI acts on it. A security finding with severity `block` can fail the build. An operability finding with severity `note` can go into a collapsed summary. Free text does not allow that.
 
-## Rubrics anchor what "good finding" means
+## Write down what counts as a finding
 
-Without a rubric, the model converges on whatever was loudest in its training set, which is style nits. The rubric tells it what to actually look for, in terms specific enough that two runs on the same diff produce comparable output.
-
-A piece of the security rubric I'm running on one project:
+Without criteria, two runs on the same diff can report different things. A rubric turns the scope into concrete questions. Here is an example for the security scope:
 
 ```ts
 const securityRubric = {
@@ -68,50 +64,46 @@ const securityRubric = {
 }
 ```
 
-The `not_a_finding` field matters more than it looks. Half the false positives I've debugged came from the model recognizing the *shape* of an unsafe pattern in a context where the safety was just elsewhere. Naming the common safe-shape explicitly cuts that.
+The `not_a_finding` field deals with a predictable kind of false positive. The model recognizes the shape of an unsafe pattern, but the code is safe because of a check somewhere else. Naming the safe variant tells the model to look for that check first.
 
-## Calibrate confidence before deciding what to post
+## Decide what gets posted
 
-A finding without a confidence score isn't actionable for CI. The CI doesn't know whether to block the merge, post a comment, or save it for a weekly summary.
+Every finding carries a confidence value. A number that a model reports about itself is not a probability. It becomes useful once you have compared it with what reviewers decided.
 
-What I do now: the model returns a self-rated confidence per finding, and that rating is *adjusted* by an independent pass before anything is posted. The independent pass is a smaller model running with a "is this finding well-supported by the cited evidence?" prompt. If both pass and final confidence > 0.8, post as a blocking comment. 0.5-0.8 posts as a non-blocking note. Below 0.5 goes to a weekly digest the security team reviews offline.
+A second pass helps. Give an independent model call only the finding and the cited code, and ask: does this evidence support this finding? Findings that fail are not posted.
 
-The actual numbers from one quarter on one project:
+The rest is a routing decision:
 
-| Confidence bucket | Volume | Precision (human-confirmed real) |
-|---|---|---|
-| ≥0.8 | 4 findings / week | 78% |
-| 0.5-0.8 | 11 / week | 41% |
-| <0.5 | 30+ / week | 9% |
+| Confidence after the second pass | Where the finding goes |
+|---|---|
+| High | A comment on the exact line. It may block the merge. |
+| Medium | A non-blocking note in one summary comment |
+| Low | A periodic digest, outside the pull request |
 
-The 30+ low-confidence findings are exactly the ones that would have buried the high-confidence ones if everything got posted at the same volume. Keeping them out of the PR but visible in a digest preserves the signal without polluting the review surface.
+Take the boundaries from your own log. Start strict and post little. Then lower the threshold for a scope while people keep accepting its findings. The digest matters because it shows what the threshold hides.
 
-## Escalation is the actual product
+## A person decides
 
-The AI reviewer is one source of input to code review. The reviewer that already exists — the senior engineer who knows this code — is the other one. The system has to make their job easier, not noisier.
+The AI reviewer is one input to the review. The engineer who knows the code makes the decision, and the comment should make that quick:
 
-What that looks like in practice:
+- It names the file and line, quotes the code, and gives a reason. The reviewer can accept it, dismiss it, or pass it to a specialist.
+- The reason is mandatory. "Possible SQL injection" is not enough. "Line 42 concatenates `req.body.name` into a raw query" can be checked in seconds.
+- Dismissing a finding asks for a short reason. Those reasons are the best input for the next version of the prompt.
+- No comments about style, and no generic "tests should be added".
 
-- High-confidence findings post as suggestions with the exact diff range, evidence quote, and reason. A human reviewer can accept, dismiss, or escalate to the security team.
-- A "why this matters" line is mandatory in every comment. "Possible SQL injection" without "because line 42 concatenates `req.body.name` into a raw query" gets thrown away. The evidence is the load-bearing part.
-- A dismiss-with-reason flow logs why humans rejected findings. That's the corpus the prompt gets tuned against next quarter.
-- Nothing about style. Nothing about tests "should be added." Those are real things humans do better and the bot getting opinionated about them is what poisons trust.
+## What to log
 
-## What to log so you can improve the system
+The first version will be wrong in ways that you cannot predict. The log shows which ways:
 
-The first iteration of an AI reviewer is going to be wrong in specific ways. You'll only know which ways if you log the right things:
+- Scope, prompt version and model version for each finding.
+- Both confidence values, before and after the second pass.
+- The outcome: accepted, dismissed, dismissed as noise, or escalated.
+- The time between the comment and the outcome.
 
-- Scope, prompt version, and model version per finding.
-- Confidence score, both self-rated and adjusted.
-- Outcome — was it accepted, dismissed, dismissed-as-noise, escalated?
-- Time between the comment and any of those outcomes.
+This gives each scope an acceptance rate. If a scope posts a lot and little is accepted, narrow it. If it posts little and most is accepted, it can probably be wider. If the acceptance rate drops over time, check whether the code base or its conventions changed while the prompt stayed the same.
 
-Once you have that data, the loop is straightforward: high-volume scopes with low acceptance rate need tighter scoping. Low-volume scopes with high acceptance rate can probably be expanded. Scopes whose acceptance rate degrades over time are usually a signal that the codebase or its conventions moved and the prompt didn't.
+## Where to start
 
-## The thing I'd say to a team about to ship one
+Pick the one or two scopes where your code base has had real problems. Write a rubric with specific failure modes. Post only findings that pass the second check. Log every outcome.
 
-The temptation is to make the bot impressive — make it weigh in on everything, make it sound thoughtful, make the PR look reviewed. That's the path to engineers collapsing the section.
-
-The version that earns trust comments less and is right more often when it does. Pick the two scopes where your codebase actually bleeds. Anchor a rubric to specific failure modes. Gate posting by calibrated confidence. Log every outcome so you can tighten the prompts against your own ground truth. That's the system that gets read.
-
-The goal isn't to replace code review. It's to claw back the part of code review that's currently spent scanning diffs for predictable risks, so the humans get to spend their time on the judgment calls only they can make.
+The goal is not to replace code review. It is to take over part of the search for predictable risks, so that reviewers have more time for design and judgment.
