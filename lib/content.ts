@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'fs/promises'
 import path from 'path'
 import matter from 'gray-matter'
+import { isSafeSlug } from '@/lib/published-content'
 
 export interface Project {
   slug: string
@@ -129,6 +130,7 @@ export async function getAllProjects(): Promise<Project[]> {
 }
 
 export async function getProject(slug: string): Promise<Project | null> {
+  if (!isSafeSlug(slug)) return null
   try {
     const filePath = path.join(process.cwd(), 'content', 'projects', `${slug}.md`)
     const raw = await readFile(filePath, 'utf-8')
@@ -159,6 +161,7 @@ export async function getAllBlogPosts(): Promise<BlogPost[]> {
 }
 
 export async function getBlogPost(slug: string): Promise<BlogPost | null> {
+  if (!isSafeSlug(slug)) return null
   try {
     const filePath = path.join(process.cwd(), 'content', 'blog', `${slug}.md`)
     const raw = await readFile(filePath, 'utf-8')

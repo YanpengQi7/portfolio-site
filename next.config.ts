@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+const PUBLISHED_CONTENT = [
+  "./content/*.md",
+  "./content/blog/**/*",
+  "./content/projects/**/*",
+];
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
@@ -17,9 +23,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // Include content/ directory in serverless function bundle for RAG
+  // The chat and the terminal read content/ at run time, so the files must be
+  // part of the server bundle.
   outputFileTracingIncludes: {
-    "/api/chat": ["./content/**/*"],
+    "/api/chat": PUBLISHED_CONTENT,
+    "/api/terminal/fs": PUBLISHED_CONTENT,
+  },
+  // Posts that are not out yet are never deployed with a function.
+  outputFileTracingExcludes: {
+    "/*": ["./content/scheduled/**/*"],
   },
 };
 

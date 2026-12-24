@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'fs/promises'
 import path from 'path'
 import matter from 'gray-matter'
+import { CONTENT_ROOT, isPublishedPath } from '@/lib/published-content'
 
 export interface Chunk {
   source: string
@@ -15,7 +16,8 @@ export interface RagResult {
   fallback: boolean
 }
 
-// Simple keyword-based retrieval (< 50 lines, complete RAG concept)
+// Keyword retrieval: paragraphs are scored by how often the query words appear
+// in them. There are no embeddings and no vector search.
 export async function retrieveContext(query: string, topK = 4): Promise<string> {
   const { context } = await retrieveRag(query, topK)
   return context
@@ -28,9 +30,8 @@ export async function retrieveContext(query: string, topK = 4): Promise<string> 
 const CORE_SOURCES = ['profile.md', 'skills.md']
 
 export async function retrieveRag(query: string, topK = 4): Promise<RagResult> {
-  const contentDir = path.join(process.cwd(), 'content')
-  const chunks = await loadChunks(contentDir)
-  const core = await loadCoreDocs(contentDir)
+  const chunks = await loadChunks(CONTENT_ROOT)
+  const core = await loadCoreDocs(CONTENT_ROOT)
 
   const queryTerms = tokenize(query)
 
@@ -93,6 +94,7 @@ async function loadChunks(dir: string): Promise<Omit<Chunk, 'score'>[]> {
     const entries = await readdir(currentDir, { withFileTypes: true })
     for (const entry of entries) {
       const fullPath = path.join(currentDir, entry.name)
+      if (!isPublishedPath(fullPath)) continue
       if (entry.isDirectory()) {
         await walk(fullPath)
       } else if (entry.name.endsWith('.md')) {

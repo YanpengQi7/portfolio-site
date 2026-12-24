@@ -1,28 +1,22 @@
 import { readdir, readFile, stat } from 'fs/promises'
 import path from 'path'
+import { CONTENT_ROOT, isPublishedPath } from '@/lib/published-content'
 
-const CONTENT_ROOT = path.join(process.cwd(), 'content')
 const MAX_FILE_BYTES = 50_000
 
-function resolveContentPath(relativePath: string) {
-  const normalized = path.normalize(relativePath || '.')
-  const fullPath = path.resolve(CONTENT_ROOT, normalized)
-
-  if (fullPath !== CONTENT_ROOT && !fullPath.startsWith(`${CONTENT_ROOT}${path.sep}`)) {
-    throw new Error('Access denied')
-  }
-
-  return fullPath
+function notFound() {
+  return Response.json({ error: 'No such file or directory' }, { status: 404 })
 }
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const op = searchParams.get('op')
-  const inputPath = searchParams.get('path') ?? ''
+  const targetPath = path.resolve(CONTENT_ROOT, path.normalize(searchParams.get('path') || '.'))
+
+  // An unpublished path gets the same answer as one that does not exist.
+  if (!isPublishedPath(targetPath)) return notFound()
 
   try {
-    const targetPath = resolveContentPath(inputPath)
-
     if (op === 'list') {
       const targetStat = await stat(targetPath)
       if (!targetStat.isDirectory()) {
@@ -32,6 +26,7 @@ export async function GET(request: Request) {
       const entries = await readdir(targetPath, { withFileTypes: true })
       return Response.json({
         entries: entries
+          .filter(entry => isPublishedPath(path.join(targetPath, entry.name)))
           .filter(entry => entry.isDirectory() || entry.name.endsWith('.md'))
           .map(entry => (entry.isDirectory() ? `${entry.name}/` : entry.name))
           .sort(),
@@ -49,10 +44,7 @@ export async function GET(request: Request) {
     }
 
     return Response.json({ error: 'Unknown operation' }, { status: 400 })
-  } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : 'Terminal FS error' },
-      { status: 400 },
-    )
+  } catch {
+    return notFound()
   }
 }
