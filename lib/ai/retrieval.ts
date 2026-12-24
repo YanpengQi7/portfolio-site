@@ -74,11 +74,14 @@ export async function retrieveRag(query: string, topK = 4): Promise<RagResult> {
   }
 }
 
+// The file reads below are marked turbopackIgnore because their paths are not
+// static. Without it the build copies the whole project into the function.
+// next.config.ts lists the content files to include.
 async function loadCoreDocs(dir: string): Promise<Omit<Chunk, 'score'>[]> {
   const docs: Omit<Chunk, 'score'>[] = []
   for (const source of CORE_SOURCES) {
     try {
-      const raw = await readFile(path.join(dir, source), 'utf-8')
+      const raw = await readFile(path.join(/*turbopackIgnore: true*/ dir, source), 'utf-8')
       docs.push({ source, text: matter(raw).content.trim(), kind: inferKind(source) })
     } catch {
       // Missing core doc: retrieval still works from the remaining content.
@@ -91,14 +94,14 @@ async function loadChunks(dir: string): Promise<Omit<Chunk, 'score'>[]> {
   const chunks: Omit<Chunk, 'score'>[] = []
 
   async function walk(currentDir: string) {
-    const entries = await readdir(currentDir, { withFileTypes: true })
+    const entries = await readdir(/*turbopackIgnore: true*/ currentDir, { withFileTypes: true })
     for (const entry of entries) {
       const fullPath = path.join(currentDir, entry.name)
       if (!isPublishedPath(fullPath)) continue
       if (entry.isDirectory()) {
         await walk(fullPath)
       } else if (entry.name.endsWith('.md')) {
-        const raw = await readFile(fullPath, 'utf-8')
+        const raw = await readFile(/*turbopackIgnore: true*/ fullPath, 'utf-8')
         const { data, content } = matter(raw)
         // Split into paragraphs as chunks
         const paragraphs = content.split(/\n\n+/).filter(p => p.trim().length > 50)
