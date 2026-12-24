@@ -1,23 +1,5 @@
 import Link from 'next/link'
-
-const PUBLIC_REPOS = [
-  {
-    name: 'study-abroad-platform',
-    description: 'A production-oriented study abroad platform with product thinking, web engineering, and user workflow design.',
-    language: 'TypeScript',
-    url: 'https://github.com/YanpengQi7/study-abroad-platform',
-    accent: 'text-cyan-300 border-cyan-400/20 bg-cyan-400/8',
-    notes: ['Full-stack product build', 'User-facing workflow design', 'Deployed project'],
-  },
-  {
-    name: 'my-notes',
-    description: 'A clean note-taking application built with React and Supabase, showing UI polish and practical CRUD architecture.',
-    language: 'JavaScript',
-    url: 'https://github.com/YanpengQi7/my-notes',
-    accent: 'text-green-300 border-green-400/20 bg-green-400/8',
-    notes: ['React UI system', 'Supabase-backed app', 'Product-focused build'],
-  },
-]
+import { PUBLIC_REPOS } from '@/lib/repositories'
 
 const PRIVATE_WORK = [
   {
@@ -26,13 +8,6 @@ const PRIVATE_WORK = [
     language: 'TypeScript',
     status: 'Private repository',
     notes: ['16 task-tagged AI ops', 'Hybrid RAG', 'Cost-aware model routing'],
-  },
-  {
-    name: 'portfolio-site',
-    description: 'Personal portfolio with AI chat, grounded resume retrieval, streaming responses, and editorial content surfaces.',
-    language: 'TypeScript',
-    status: 'Private repository',
-    notes: ['Next.js 16', 'Gemini + fallback', 'Resume-grounded AI chat'],
   },
 ]
 
@@ -68,9 +43,9 @@ export default function RepositoriesPage() {
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/8 px-3 py-1 text-xs uppercase tracking-[0.22em] text-cyan-300 mb-5">
             Repositories
           </div>
-          <h1 className="text-5xl font-bold text-white mb-4 tracking-tight">Selected code, not just commits.</h1>
+          <h1 className="text-5xl font-bold text-white mb-4 tracking-tight">Selected code.</h1>
           <p className="max-w-3xl text-lg text-muted-foreground leading-8">
-            A small curated view of public repositories and private systems that best represent how I think about product, AI, and implementation quality.
+            Tools for incident response, outage tests and memory for coding agents.
           </p>
         </div>
 
@@ -117,15 +92,17 @@ export default function RepositoriesPage() {
 
         <section>
           <div className="mb-5">
-            <h2 className="text-2xl font-semibold text-white mb-2">Private Systems</h2>
-            <p className="text-muted-foreground">Representative codebases that are not publicly accessible but reflect my current focus.</p>
+            <h2 className="text-2xl font-semibold text-white mb-2">Private Code</h2>
+            <p className="text-muted-foreground">The code is not public. The project page has a link to the live demo.</p>
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
             {PRIVATE_WORK.map((repo, index) => (
-              <div key={repo.name} className={`animate-fade-up delay-${Math.min((index + 3) * 100, 700)} glow-card rounded-[28px] p-6`}>
+              <div key={repo.name} className={`animate-fade-up delay-${Math.min((index + 5) * 100, 700)} glow-card rounded-[28px] p-6`}>
                 <div className="flex items-center justify-between gap-3 mb-4">
-                  <h3 className="text-xl font-semibold text-white">{repo.name}</h3>
+                  <h3 className="text-xl font-semibold text-white">
+                    <Link href={`/projects/${repo.name}`} className="hover:text-cyan-300 transition-colors">{repo.name}</Link>
+                  </h3>
                   <span className="rounded-full border border-white/10 bg-white/4 px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
                     {repo.status}
                   </span>
