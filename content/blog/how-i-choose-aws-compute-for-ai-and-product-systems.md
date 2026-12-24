@@ -1,8 +1,8 @@
 ---
 title: How I Choose AWS Compute for AI and Product Systems
-subtitle: A field guide written after a few too many migrations between Lambda, Fargate, and EKS. The lesson keeps being "match the abstraction to the workload, not your résumé."
-date: 2024-11-03
-readingTime: 9 min read
+subtitle: Four questions about the workload decide most of it. The service comes last.
+date: 2026-04-23
+readingTime: 5 min read
 tags:
   - AWS
   - Architecture
@@ -12,92 +12,88 @@ featured: false
 
 # How I Choose AWS Compute for AI and Product Systems
 
-I've migrated production workloads in both directions between Lambda and Fargate, and from self-managed Kubernetes to EKS-on-Fargate and back. The decisions that aged well were the ones where the team picked the abstraction that matched the workload's actual shape. The decisions that aged badly were almost always driven by what the team wanted to learn, or what looked good on an architecture diagram for a future state that never arrived.
+There is no single best compute service on AWS. The useful question is what kind of work you run and how much of the operation you want to own.
 
-This is the working heuristic I use now, written out so I can argue with it later.
+This post describes the order in which I go through that decision for Lambda, Fargate and Kubernetes (EKS), and what changes when the system calls language models. A [companion post](/blog/kubernetes-lambda-and-fargate-are-different-abstractions-not-just-different-services) compares the three as abstractions.
 
-## The questions I ask before I look at services
+## Four questions before any service name
 
-Before "Lambda vs Fargate vs EKS," I want concrete answers to four things. They're boring and they decide most of it.
+1. **How long does one unit of work run?** An on-demand Lambda function can run for [at most 30 minutes](https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html). Until November 2026 the limit was [15 minutes](https://www.infoq.com/news/2026/11/aws-lambda-30-minute-timeout/). Work that regularly takes longer belongs in a container, or has to be split.
+2. **What does the traffic look like?** Steady, bursty, or idle most of the day? A webhook handler that runs twice an hour does not need a container that is always on.
+3. **What does the runtime need?** A few packages, or system libraries and a large model file? A Lambda .zip package can be [250 MB unzipped, a container image 10 GB](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html).
+4. **Who will operate it in six months?** If two engineers run everything, simplicity is worth a lot. If a platform team supports many services, one shared set of tools is worth more.
 
-1. **How long does a single unit of work run?** Under a second, under a minute, under fifteen minutes, longer? Lambda has a hard 15-minute cap and gets expensive on long-running compute regardless of timeout. Anything routinely past that bracket forces containers.
-2. **What's the traffic shape?** Steady? Bursty by 10×? Spiky by 100×? Idle most of the day? Cold-start tolerance correlates strongly with this — a webhook handler that fires twice an hour shouldn't be paying for a warm container.
-3. **What's the runtime footprint?** Python with a few pip packages, or a container with CUDA drivers, system binaries, and a 2GB model? Lambda's package size limits and the friction of custom runtimes start to bite around the 250MB unzipped mark.
-4. **Who operates this in six months?** If it's the same two engineers, simplicity wins. If it's a platform team supporting 30 services, the surface that pays for Kubernetes' overhead is "we have many services that all want the same primitives."
+Often the answers leave only one reasonable option.
 
-If I can answer those, the service usually picks itself. The rest of this post is what that picking looks like in practice.
+## Lambda: short, event-driven, stateless
 
-## Lambda: still the right answer more often than people admit
+Lambda is my default for work that is short, stateless and starts with an event:
 
-I default to Lambda for anything event-driven, short, and stateless. The places it has earned that default for me:
+- A file arrives in S3, gets processed, and the result goes to a database.
+- A webhook receiver that is idle most of the time and sometimes gets a burst. AWS bills [requests and duration](https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html), so idle time costs nothing.
+- Scheduled cleanup, sync or report jobs.
+- Simple API handlers.
 
-- S3 → process → DynamoDB pipelines, where each event is independent and finishes in under a few seconds.
-- Webhook receivers that need to scale from 1 to 10,000 RPS for ten seconds and then go back to zero. Pay-per-invocation makes this nearly free at idle.
-- Cron jobs for cleanup, syncing, or reporting, where "spin up a container" is more infra than the job deserves.
-- API handlers that are CRUD with light transformation, deployed behind API Gateway or a Lambda Function URL.
+Reasons to use something else:
 
-What pushes me off Lambda, in order of how often it actually does:
+- The job can run longer than the limit.
+- Users notice cold starts. AWS gives a range from [under 100 milliseconds to over 1 second](https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html), depending on runtime, package size and initialization. Provisioned concurrency helps, but you then [pay for instances even when they are idle](https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html).
+- The work needs a long-lived process, for example a connection pool or a consumer that keeps state in memory.
+- The packaging takes more effort than the function.
 
-- The job needs >15 min. Sometimes this is real, sometimes it's a sign the job should be split.
-- Cold starts matter for the user, and the runtime + dependencies don't fit in a snappy bootstrap. Provisioned concurrency exists; it also undoes the pay-per-invocation case.
-- The team starts wanting "just normal sockets" — a long-lived connection pool, a websocket server, an actually-stateful queue consumer.
-- The deployment package is wrestling itself. By the time I'm building custom runtimes to fit native deps, I'd rather be in a container.
+If several of these apply, move to a container. Workarounds add up.
 
-The mistake I see most often is leaving something on Lambda for two years past when it should have moved, because the migration "isn't worth it." It usually is.
+## Fargate: long-running containers without nodes
 
-## Fargate: the boring middle that does most of the work
+For services that run all the time, my default is ECS on Fargate. You bring a container and set its CPU and memory. AWS runs the host.
 
-For long-running services, my default is ECS on Fargate. It's the abstraction I reach for when I want "containers without nodes."
+Good fits:
 
-What it earns its keep on:
+- APIs and internal services that need a predictable size.
+- Workers that read from a queue, hold connections and process in batches.
+- Retrieval workers and embedding jobs that need a full Python environment but no GPU.
+- Teams that want immutable images and one IAM role per service, without patching servers.
 
-- Internal microservices and APIs where I want explicit CPU/memory sizing and predictable scale-out behavior.
-- Background workers consuming from SQS that need to hold connections, batch work, and run for hours.
-- Retrieval workers, embedding pipelines, and any AI-adjacent component that needs a real Python runtime with CUDA-free models or a packaged model artifact.
-- Anything where the team wants the container discipline of immutable images and per-service IAM without taking on node operations.
+Limits to know about:
 
-The places Fargate stops being the right answer:
+- **No GPUs.** The [`gpu` parameter is not valid in Fargate tasks](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html). For GPUs, use ECS or EKS with GPU instances, or a managed service.
+- **Local disk.** A task gets [20 GiB of ephemeral storage by default and 200 GiB at most](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-storage.html).
+- **No access to the host.** Privileged containers are not supported, and there is no node on which one agent could serve several tasks. An agent has to run as a sidecar in each task.
 
-- GPU workloads. As of this writing Fargate doesn't do GPUs; if you need them, you're on EC2-backed ECS, EKS with GPU nodes, or SageMaker.
-- Workloads that benefit from local disk in serious quantity — Fargate ephemeral storage exists but isn't cheap or fast at scale.
-- Anything that genuinely needs daemonset-style sidecars across every host, which Fargate's per-task model doesn't fit.
+On cost: Fargate bills [vCPU and memory per second, with a one-minute minimum](https://aws.amazon.com/fargate/pricing/), whether or not the task is busy. To compare it with EC2, take the price for the size you need and add the time your team would spend on nodes: patching, scaling, capacity. That second part does not appear on the AWS bill.
 
-Cost-wise, Fargate's per-vCPU-hour is meaningfully higher than equivalent EC2. The break-even with self-managed EC2-on-ECS is usually around the point you're keeping containers running 24/7 and have headcount to operate the node fleet. For most teams under maybe 30-40 services, Fargate wins on total cost of ownership even though it loses on the line-item bill.
+## EKS: when you need a platform
 
-## Kubernetes (EKS): the right answer when the problem is platform, not service
+EKS makes sense when:
 
-I'll say this directly: most teams that adopted EKS in the last few years didn't need EKS. They needed Fargate or App Runner with a CI pipeline.
+- Many teams run many services and want one way to deploy all of them.
+- You use what Kubernetes adds: admission control, network policies, a service mesh, GitOps for a whole fleet.
+- Workloads need to share hosts, for example GPUs or an agent on every node.
+- Someone's job is to operate the platform.
 
-EKS is the right answer when:
+It is usually too much when:
 
-- You're supporting many teams with many services, and the value of one consistent deploy primitive across all of them is meaningful.
-- You actually use the policy and networking surface — admission controllers, service mesh, fine-grained network policy, GitOps-style fleet management.
-- You have workloads that genuinely benefit from co-scheduling on shared hosts (GPU sharing, daemonset-style observability, sidecars-everywhere patterns).
-- There's a platform team whose job is to operate the cluster, not "the on-call rotation does it on the side."
+- You have a handful of services and each could be a Fargate task.
+- You only use Deployments and Services. ECS on Fargate offers the same without nodes.
+- Most of the platform work goes into hiding Kubernetes from the application developers.
 
-When it's wrong:
+EKS can also run pods on Fargate. You keep the Kubernetes API and give up the nodes. The [documented limits](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html) include no DaemonSets, no privileged containers, no GPUs and no EBS volumes.
 
-- You have three services. Each of them could be a Fargate task and you'd have one less full-time job to do.
-- The team is using Kubernetes primitives at the level of "we have Deployments and Services" and nothing else. That's the Fargate feature set with a node fleet attached.
-- You're paying a platform team to make Kubernetes look like Heroku for your application developers. At that point you might as well use the thing that already looks like Heroku.
+## What changes with AI workloads
 
-EKS-on-Fargate is its own specific middle ground — Kubernetes API surface without managing nodes. It's a real option when you want pod-level abstractions but not the node operational load. The constraints are documented (no daemonsets, no GPUs, no privileged containers, no EBS volume attachment); if you can live inside those, it's worth a serious look.
+Two things change. First, the cost per request varies more, because it depends on the number of tokens and model calls. [Capacity planning for AI products](/blog/capacity-planning-for-ai-products-starts-with-traffic-shape) covers that. Second, if you call an external model, your own compute mostly waits for a response.
 
-## Where AI workloads change the calculation
+A common split looks like this:
 
-AI changes two things about this decision. First, cost variance per request is much wider — a single inference call can be 100× the cost of a normal API call, and the pricing model on Lambda/Fargate (provisioned compute time) doesn't track that variance well. Second, you're often calling an external model, which means your local compute is mostly orchestrating and waiting on I/O.
+- **Lambda** for the edges: webhooks, S3 events, scheduled syncs.
+- **Fargate** for the API that talks to the model. It holds connections, streams responses and handles retries.
+- **Fargate or AWS Batch** for offline jobs such as backfills, evals and data preparation.
+- **EKS** when several teams share a platform, for example a pool of GPUs.
 
-The pattern I keep arriving at:
+For a product that calls an external model, the first two are often enough.
 
-- Lambda for the ingestion edges — webhooks, S3 triggers, scheduled syncs that pull data in.
-- Fargate for the API layer that does the LLM orchestration. It's holding connections, managing streaming responses, handling retries, and shouldn't be cold-starting per request.
-- Fargate or Batch for heavy offline jobs — backfills, evals, training-data prep.
-- EKS only when "platform" is the actual problem, usually around the point a team is operating shared GPU infrastructure for multiple workloads.
+## The question to end with
 
-Most AI products I've worked on land on Lambda + Fargate + an external model provider, and the architecture diagram fits on one page. That's a good sign.
+Do I need these Kubernetes features, or do they just sound mature?
 
-## The single best filter I apply
-
-The question that has caught the most wrong answers, including some of my own, is this: **do I need these Kubernetes features, or do I just think they sound mature?**
-
-Mature isn't a feature. Operating something your team can actually debug at 3 AM is a feature. Pick the abstraction whose failure modes you're willing to own, and the rest of the decision tends to clarify itself.
+Choose the service whose failures your team can debug at 3 AM. If two options fit the workload, take the simpler one.

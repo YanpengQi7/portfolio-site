@@ -1,8 +1,8 @@
 ---
 title: Why RAG Quality Is Mostly Retrieval Design
-subtitle: Most "the model hallucinated" complaints I've debugged turned out to be retrieval bugs three layers down.
-date: 2026-03-22
-readingTime: 7 min read
+subtitle: Before you blame the model for a wrong answer, check whether the right text ever reached the prompt.
+date: 2026-04-23
+readingTime: 5 min read
 tags:
   - RAG
   - Retrieval
@@ -12,16 +12,9 @@ featured: true
 
 # Why RAG Quality Is Mostly Retrieval Design
 
-Almost every "the model is wrong" ticket I've taken on a RAG system turned out, after a few hours of staring at traces, to be a retrieval bug. The model wasn't lying. It was reasoning over the wrong evidence, and doing it fluently.
+In a RAG system, the model answers from the text that retrieval gives it. If that text is wrong or incomplete, a better model writes a better wrong answer. So the first question about a bad answer is: was the right evidence in the prompt?
 
-I started keeping notes on what was actually broken when answers were bad. Out of ~40 issues I triaged on one project over a quarter, the split was roughly:
-
-- 24 retrieval issues (chunking, ranking, or context assembly)
-- 9 prompt or output-format issues
-- 5 genuine model-knowledge gaps that no amount of retrieval would fix
-- 2 we never got to the bottom of
-
-The "switch to a bigger model" reflex would have helped maybe 5 of them. The other 30 needed work two layers below the prompt.
+It helps to look at the pipeline as three stages. Each stage fails in its own way and needs its own fix.
 
 <figure class="my-10">
 <svg viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" class="w-full rounded-xl border border-white/10 bg-white/[0.02]">
@@ -53,55 +46,64 @@ The "switch to a bigger model" reflex would have helped maybe 5 of them. The oth
 </svg>
 </figure>
 
-It helps to look at the pipeline as three stages, because each one fails in its own way and each one is fixed with different tooling.
+## Recall: is the evidence among the candidates?
 
-## Recall: the candidate set is where most of the damage happens
+If the right chunk is not in the candidate set, no ranking and no prompt can bring it back. Users cannot see this kind of failure. They only see a confident answer.
 
-If the right chunk never makes it into the top-K, ranking and prompting can't recover. That's the boring truth and it gets ignored constantly because it's invisible from the chat UI.
+**Combine keyword search and embeddings.** Embeddings find text with a similar meaning, even when the words differ. They are weaker on exact strings: product names, error codes, acronyms. Someone who searches for `ECONNRESET` wants that string. BM25, a keyword method, finds it. The [BEIR benchmark](https://arxiv.org/abs/2104.08663) tested ten retrieval systems on 18 datasets without training them on those datasets. BM25 was a robust baseline, and dense models often did worse than other approaches.
 
-The single biggest recall win I've shipped was switching from pure dense retrieval to a hybrid: BM25 plus dense, fused with reciprocal rank fusion. On a 12k-document support corpus I evaluated against, top-10 recall on a labeled question set moved from 0.71 to 0.86 — and the BM25 side was carrying most of the gain on questions with exact product names, error codes, and acronyms, which the embedding model kept mapping to semantically-adjacent-but-wrong neighbors.
+Anthropic published numbers for the combination in its article on [contextual retrieval](https://www.anthropic.com/engineering/contextual-retrieval). In that method, a model adds a short explanation of its context to each chunk before indexing. The measure is how often the relevant chunk was missing from the top 20:
 
-Dense retrieval is great at "the user asked about X, the doc says Y which means X." It's surprisingly bad at "the user typed `ECONNRESET`." Anyone who has shipped RAG over a real corpus with proper nouns in it has hit this.
+| Setup | Failure rate, top 20 |
+|---|---:|
+| Embeddings only | 5.7% |
+| Contextual embeddings | 3.7% |
+| Contextual embeddings + contextual BM25 | 2.9% |
+| The same, plus a reranker | 1.9% |
 
-The other recall lever that actually moved numbers for me was chunking. I used to default to 500-token chunks with 50-token overlap because that was in some tutorial. The corpus that needed it most — long PDFs with section headings — wanted ~200-token chunks bounded by heading, with the heading prepended to every chunk's text. That single change pulled top-10 recall up another 6 points and stopped a class of "the model answered about the wrong section" complaints.
+These are averages over Anthropic's own test sets, with one embedding model. Measure on your own data.
 
-## Ranking: where precision gets won
+To merge the two result lists you can use [reciprocal rank fusion](https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking). It uses only the position of a document in each list. That avoids comparing BM25 scores with cosine similarities, which are on different scales.
 
-Once recall is decent, ranking is where you decide whether the model sees the good chunk first or the merely-relevant one first. The model will use the top few, regardless of what came below.
+**Choose chunk boundaries that fit the documents.** A fixed number of tokens per chunk is easy, but it cuts through sections. If the documents have headings, split at the headings and put the heading path at the start of each chunk. A paragraph that says "the default is 30 seconds" is of little use without the heading that says which setting it describes.
 
-A cross-encoder reranker on the top 50 candidates, returning a top 5, has been the highest-ROI ranking change I've made consistently. The reranker is small enough to run on CPU under 100ms for that batch size. On the same support-docs eval, MRR on the labeled set went from 0.42 to 0.61 after dropping a reranker in front of the final selection. Nothing else changed.
+## Ranking: is the best evidence at the top?
 
-Two ranking failure modes I look for first when an answer is bad:
+Once the evidence is among the candidates, ranking decides what goes into the prompt.
 
-- A near-duplicate of an old version of the doc outranking the current one. Source-quality and freshness signals usually fix this faster than tuning weights.
-- The top-3 being three paraphrases of the same paragraph, so the model sees one fact three times instead of three facts once.
+A common setup retrieves more candidates than you need, for example 50, and lets a [cross-encoder](https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html) reorder them. A cross-encoder reads the question and the chunk together. This is slower than comparing two stored vectors, so it runs only on the short list. In the table above, this step brings the failure rate from 2.9% to 1.9%.
 
-## Packaging: the quiet multiplier
+When an answer is bad, check two ranking failures first:
 
-This is the stage I underestimated for the longest time. Even with great chunks at the top, sloppy context assembly burns the model's attention budget.
+- An old version of a document ranks above the current one. Use the date and the source as ranking signals, or remove old versions from the index.
+- The top results are near-copies of one paragraph. The model then sees one fact three times instead of three facts.
 
-Things I now do by default:
+## Packaging: does the prompt show the evidence well?
 
-- Dedupe aggressively before packaging. If chunk A and chunk B have >0.9 cosine similarity, drop one.
-- Keep a context budget. I'd rather pass 4 high-quality chunks than 12 that overflow into truncation.
-- Frame each chunk with its source and section, so the model can cite it back. "Source: handbook §3.2" beats a wall of unattributed text every time.
-- Tell the model what to do when the evidence is thin. A one-line "if the context does not contain the answer, say so" instruction cut my fabrication rate on out-of-corpus questions by more than half on a small eval set.
+Good chunks can still be presented badly. Some defaults that help:
 
-The last one matters more than people think. If the prompt makes it cheap to improvise, the model improvises. If the prompt makes improvising expensive — by requiring citations, or by making refusal an explicit option — it stops.
+- **Remove near-duplicates.** Compare the selected chunks with each other and drop those above a similarity threshold. Choose the threshold on your own data.
+- **Set a context budget.** More text is not always better. The paper [Lost in the Middle](https://arxiv.org/abs/2307.03172) found that models often used information best at the beginning or the end of the input and worse in the middle.
+- **Label each chunk** with its source and section, for example "Source: handbook, section 3.2". The model can then cite it, and a person can check it.
+- **Say what to do when the evidence is missing.** An instruction such as "if the context does not contain the answer, say so" gives the model an alternative to guessing. Test it with questions that your documents cannot answer.
 
-## The metrics I actually look at
+## What to measure
 
-Top-line answer quality scores are a lagging indicator and they hide where things break. The four I keep on a dashboard:
+One score for answer quality tells you that something is wrong, but not where. Four measurements separate the stages:
 
-- **Top-K recall on a labeled eval set.** Did the right evidence make it in?
-- **MRR on the same set.** Was it ranked well?
-- **Answer-context faithfulness.** Does the answer use the cited chunks, or did the model freelance?
-- **Failure buckets by root cause.** Not "accuracy went down 3 points." More like "retrieval missed on 4, ranking buried it on 2, prompt instructed wrong on 1."
+- **Recall at K** on a set of questions with known sources. Did the evidence get in?
+- **Mean reciprocal rank** on the same set. How far up was it?
+- **Faithfulness.** Is every claim in the answer supported by the chunks in the prompt?
+- **Failures by cause.** For each bad answer, note the stage: not retrieved, ranked too low, badly presented, or ignored by the model.
 
-If a team only watches the last number — overall accuracy — they'll keep being surprised. Each underlying number is fixable independently. The aggregate is not.
+The last one takes manual work, and it tells you what to fix next. If most failures are in the first group, a new prompt will not help.
 
-## What I'd push back on
+## "Just use a long context window"
 
-The "RAG is solved, just use a long context window" take keeps coming back. It is not solved. Long context helps when you're working over a single document and can stuff the whole thing in. It does not help when the corpus is a thousand documents and the model still needs to find the right one. Retrieval is the part that does that. You don't get to skip it by spending more on tokens.
+For a small corpus, that is right. The same Anthropic article says that a knowledge base below 200,000 tokens can go into the prompt as a whole, without retrieval.
 
-RAG isn't prompt engineering with a vector database glued on. It's an information architecture problem with a language model at the end. When the architecture is designed properly, the model starts looking smarter without anyone touching the model.
+For a larger corpus, something still has to choose what goes in. That is retrieval, whatever it is called.
+
+## Summary
+
+Treat a bad answer as a question about the pipeline. Was the evidence retrieved, was it near the top, and was it presented clearly? Only when all three are true is it a question about the model.

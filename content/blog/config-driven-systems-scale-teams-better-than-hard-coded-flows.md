@@ -1,8 +1,8 @@
 ---
 title: Config-Driven Systems Scale Teams Better Than Hard-Coded Flows
-subtitle: I once watched a team ship six weeks of "add a region" tickets that should have been a config change. The fix wasn't more engineers — it was admitting that the platform owned the wrong things.
-date: 2023-11-14
-readingTime: 7 min read
+subtitle: If every new variant of a flow needs a code change, the platform team becomes the queue. What to move into config, what to keep in code, and how to check it.
+date: 2026-04-23
+readingTime: 6 min read
 tags:
   - System Design
   - Config-Driven Design
@@ -12,35 +12,31 @@ featured: false
 
 # Config-Driven Systems Scale Teams Better Than Hard-Coded Flows
 
-The product team wanted to launch in two new regions. Each region needed slightly different onboarding steps, slightly different document collection, a different ID verification provider. The platform had been built two years earlier with the regions hard-coded — branches in code, conditionals in services, region-specific paths through the controllers.
+Say a product has an onboarding flow in several regions. Each region needs slightly different steps, other documents and another provider for identity checks. If the regions are hard-coded, a new region means changes in several services, a review for each of them, and a wait for the next release. The work is not difficult. There is just a lot of it, and only engineers can do it.
 
-Each new region was a six-week project. Not because the work was hard; because the work touched twelve services, three review queues, and a release train that ran every two weeks. The engineering team wasn't slow. The architecture had quietly turned product configuration into engineering work.
+A config-driven design moves the parts that vary into data: the order of the steps, the provider, the required documents. The parts that need engineering judgment stay in code: the engine that runs the flow, the validation, the handling of failures. A new region then becomes a config change, a check and a smoke test.
 
-The fix was structural. Move the things that were going to keep changing — flow steps, verification providers, document requirements — out of code and into a configuration that operators could safely edit. Keep in code the things that shouldn't change without engineering judgment: the state machine that ran a flow, the validation that ran on every config change, the failure semantics. After a quarter of work, a new region was a config PR plus a smoke test. The next two regions shipped in two weeks each.
+This post is about where to draw that line, and what has to exist before a config change is safe.
 
-This post is what I learned about which things belong in config and which things don't, written from the wrong-side and the right-side of that line.
+## When config is the right tool
 
-## Config works when the workflow's shape is stable and its instances multiply
+Config works when there are many variants of the same kind of thing. Onboarding flows that all go through request, verify, review and activate, with different steps per market. Pricing rules that all combine tier, feature and region. Notification rules that all match on event type, audience and channel.
 
-The pattern that pays off is "same kind of thing, lots of variants." Onboarding flows that all have a request-info → verify → review → activate shape, but with different steps per market. Pricing rules that all have a tier × feature × region structure. Notification rules that all match on event type, audience, and channel.
+When the structure is stable, you can model it once in code, validate it, and keep the variants as data. A new variant is a new row.
 
-When the shape is stable, you can model it once in code, validate it carefully, and let the variants live in a configuration store. New variant = new row, not new deploy.
+It does not work when the structure is still unknown. "Let's put it in config so that it stays flexible" often means that nobody can describe the next variant yet. A useful test: *can you describe the next three variants without changing the schema?* If yes, use config. If not, write the next variants in code until the pattern is clear.
 
-The pattern that fails is "I'll move this into config so it's flexible." If you can't predict the shape of the next variant, you don't have a config problem yet — you have a domain you haven't modeled. Config-driven design exposed too early just becomes a worse scripting language with a worse debugger.
+## What belongs in config and what stays in code
 
-The diagnostic question I now use: *can I describe the next three variants without changing the schema?* If yes, config. If no, more code, until the shape stabilizes.
+- **Config holds the variants.** Which steps in which order, which provider, which fields are required for which document, which feature flag controls which path. These are changes that a product or operations person could propose, with a review.
+- **Code holds the engine.** The state machine that runs the steps, retries, permission checks, the audit log, and the decision about what happens when the config is wrong.
 
-## What goes in the config, and what stays in the code
+The line gets lost when config gains conditions, loops and arithmetic. Google's SRE workbook lists this as the first pitfall of configuration systems: [programming language features creep in, and the result is a complex language that nobody designed](https://sre.google/workbook/configuration-specifics/).
 
-The thing that took me a while to get right is that config-driven doesn't mean *everything-in-config*. The line that has held up:
-
-- **Config owns: declarative variants.** Which steps in which order. Which provider for verification. Which fields are required for which document type. Which feature flags gate which paths. Things a non-engineer should be able to change with a PR, a review, and a deploy.
-- **Code owns: the engine.** The state machine that runs the steps. The retry semantics. The auth checks. The audit log. The thing that interprets the config and decides what to do when the config is malformed.
-
-The mistake I made early was letting config grow until it had loops, conditionals, and arithmetic. At that point you've reinvented Lua, badly, without a debugger. The rule I use now: config is data, not behavior. If a variant needs new behavior, that's a code change. If it needs the same behavior with different inputs, that's a config change.
+A simple rule prevents most of it: config is data, not behavior. The same behavior with other inputs is a config change. New behavior is a code change.
 
 ```ts
-// Config — declarative, validated, owned by the product team.
+// Config: declarative, validated, owned by the product team.
 type RouteRule = {
   id: string
   productType: 'savings' | 'checking' | 'loan'
@@ -49,37 +45,37 @@ type RouteRule = {
   requires?: string[] // feature flags that must be on
 }
 
-// Code — the engine that resolves which rule applies, owned by platform.
+// Code: the engine that decides which rule applies, owned by the platform team.
 function resolveNextStep(rules: RouteRule[], ctx: { productType: string; region: string; flags: string[] }) {
   const matched = rules.find(r =>
     r.productType === ctx.productType &&
     r.region === ctx.region &&
     (r.requires ?? []).every(f => ctx.flags.includes(f))
   )
-  if (!matched) throw new ConfigGapError(ctx) // explicit failure, not silent fall-through
+  if (!matched) throw new ConfigGapError(ctx) // explicit failure, no silent default
   return { ruleId: matched.id, nextStep: matched.nextStep }
 }
 ```
 
-The `ConfigGapError` is doing real work. The worst failure mode of a config-driven system is the request that matches nothing and gets silently dropped into a default. Be explicit about gaps. Pager rules can catch them; default-routing hides them for months.
+Two details matter here. `ConfigGapError` makes a missing rule visible. A silent default would hide it. And `find` returns the first match, so the order of the rules has a meaning. If two rules can match the same input, validation should reject them or require an explicit priority.
 
-## Validation has to be load-bearing
+## Validate before the change is live
 
-The leverage of config-driven design is that operators move faster. The risk is that they move faster into a broken state.
+Config lets people change production quickly, so it also lets them break it quickly. The SRE workbook says that [configuration changes tend to dominate the root causes of outages in a system over time](https://sre.google/workbook/configuration-specifics/), and that checking the syntax alone finds few bugs.
 
-Three layers of validation have to exist before you can stop being scared of config changes:
+Three checks cover most of the risk:
 
-- **Schema validation at PR time.** Types, enums, required fields, referential integrity (does the verification provider this rule references actually exist?). Fail the PR check before a human reviews it.
-- **Compatibility checks.** If you remove a rule, what existing sessions depend on it? If you reorder steps, what users mid-flow get stuck? A migration plan should be part of the PR template, not a thing you remember to think about.
-- **Dry-run against production traffic.** Replay the last 24 hours of decisions against the new config and diff the outcomes. The number of times this has caught "looks fine, breaks 4% of users" is high enough that I now consider it table stakes.
+- **Schema and references, in the pull request.** Types, allowed values, required fields. Also references: does the provider that this rule names exist?
+- **Compatibility.** If you remove a rule, which sessions still depend on it? If you change the order of steps, what happens to users who are in the middle of the flow?
+- **A dry run on recorded traffic.** Resolve recent requests with the old and the new config and compare the results. The difference shows what the change does before any user sees it.
 
-Skip these and config-driven design just moves bugs from code review (where they're caught) to runtime (where they're not).
+Then [roll the change out gradually and keep the rollback simple](https://sre.google/workbook/configuration-design/), as you would for code. Without these steps, config only moves bugs from code review to production.
 
 ## Make the system explain its decision
 
-The other failure mode I've learned to design against: nobody can tell why a particular request got a particular outcome. Five rules could have matched. Which one won? Why did the others lose?
+The other common problem is that nobody can say why a request got a certain result. Several rules looked right. Which one was used, and why not the others?
 
-Every resolution should return enough information to reconstruct the decision after the fact:
+Return enough information to answer that later:
 
 ```ts
 return {
@@ -90,20 +86,18 @@ return {
 }
 ```
 
-This is the single thing that has saved me the most operational pain. When a user lands in an unexpected branch, you don't want to re-derive the rule resolution by hand. You want the log line that says exactly which rule won and which conditions the losing rules failed.
+When a user ends up in an unexpected step, the log line shows which rule was used and which condition the other rules failed. Nobody has to work through the rules by hand.
 
-## Why this scales teams more than it scales systems
+## Why this helps teams
 
-The deeper reason config-driven design pays off isn't elegance. It's that it moves routine variation out of the engineering team's queue.
+The main benefit is not performance or elegance. Routine changes leave the engineering queue.
 
-Engineers stop being the bottleneck for "launch in a new region" or "change the document requirement for product X." Those become operator workflows with a defined path: edit config, run validation, dry-run, ship. Engineering shows up when the *shape* needs to change — when there's a genuinely new kind of step, a new failure mode, a new invariant to enforce. That's the work that needs engineering judgment. Everything else was bottlenecked on engineering for the wrong reasons.
+"Launch in a new region" becomes a defined path: edit the config, run the checks, look at the dry run, release. Engineers are needed when the structure itself changes, for example for a new kind of step or a new rule that must always hold.
 
-The teams I've seen scale well around this didn't have more engineers. They had a sharper line between what was config and what was code, and a config layer that operators trusted enough to use without escalation.
+This only works if people trust the config layer enough to use it without asking an engineer each time. The validation and the explanations are what create that trust.
 
-## The thing to watch out for
+## When not to do it
 
-The pattern goes wrong when config-driven design gets used to paper over an unstable domain model. "We'll move this into config so we can change it later" is a real warning sign — it usually means nobody knows what the shape should be, and the config will absorb the indecision until it becomes unreadable.
+Do not use config to postpone a decision about the domain. If nobody can write down the schema and explain it in one paragraph, build the next two variants in code. Look at what stayed the same and what changed. Then extract the config.
 
-If you can't write down the schema and explain it in one paragraph, the domain isn't ready for config-driven yet. Build the next two variants in code. Look at what stayed the same and what changed. Then extract the config layer once you can name what it's modeling.
-
-When the line is drawn right — engine in code, variants in config, validation as the gate — config-driven systems are one of the cleanest ways to let a team scale without growing the platform's blast radius. Drawn wrong, it's just hidden complexity. The discipline is in the drawing.
+In short: the engine in code, the variants in config, and validation between them and production.

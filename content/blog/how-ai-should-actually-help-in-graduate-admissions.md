@@ -1,8 +1,8 @@
 ---
 title: How AI Should Actually Help in Graduate Admissions
-subtitle: I applied to grad school the year ChatGPT shipped. The places AI helped me weren't the places it markets itself for.
-date: 2025-01-26
-readingTime: 7 min read
+subtitle: Use it for research, checklists and critique. Do not use it to write the statement or to predict the result.
+date: 2026-04-23
+readingTime: 5 min read
 tags:
   - AI Product
   - Education
@@ -12,45 +12,41 @@ featured: false
 
 # How AI Should Actually Help in Graduate Admissions
 
-I applied to graduate programs the year ChatGPT shipped. I used it heavily and I think most of how it gets pitched to applicants is wrong.
+Many AI products for applicants promise to write the statement of purpose. That is the wrong job for them. The applicant loses their own voice, and some schools forbid it.
 
-The "AI writes your statement of purpose" product is the loudest version, and it's the one that produces the most predictable disaster. Adcoms have read these. They're fluent and generic and they all sound like each other. The places AI actually moved my application were quieter and much more boring: research, deadline tracking, draft critique, comparing programs. The pattern across all of them is that the model wasn't doing the thinking — it was compressing the time I spent on the parts that don't require thinking.
+The Cornell Graduate School, for example, does not allow applicants to use AI to [generate an outline, draft, or write all or a significant portion of the statement of purpose](https://gradschool.cornell.edu/admissions/application-steps/important-application-policies/use-of-generative-ai-in-graduate-admissions-applications/). It allows brainstorming and grammar checks, and it requires applicants to disclose any use of generative AI. Rules differ between schools, so check each one before you use a tool.
 
-This post is the version of that I wish someone had written for me when I started.
+There is still a lot that AI can do. An application involves much reading, comparing and checking. This post lists the useful jobs, the ones to avoid, and what a product built around that would look like.
 
-## Where AI moved my application
+## Where AI can help
 
-I'll be concrete. The four places where the time-savings were large enough that I'd advise anyone applying to do the same:
+**Program research.** For every program, an applicant needs the same facts: required tests, deadline, fee, number of recommendations, page limit, writing sample. A model can read an admissions page and fill in that table. Check every field against the page before you rely on it. A wrong deadline cannot be repaired later.
 
-**Program research.** I had a list of 18 programs at the top of my funnel. For each I needed: required GRE/IELTS, deadline, application fee, recommendations count, page-limit on SOP, whether they require a writing sample. Getting that into a spreadsheet by hand is six hours. Asking the model to read a program's admissions page and extract that schema saved most of those hours. The catch: I verified every field against the source page before applying. AI extraction is fast and it's wrong roughly 5-10% of the time on this kind of content, and "wrong about a deadline" is a category of mistake you don't recover from.
+**Faculty fit.** Do not ask a model to name professors from memory. Give it the faculty list from the department's website and a summary of your own interests. Ask it to rank the overlap and to quote the evidence for each name. Use the result as a filter. Read at least one recent paper before you mention someone in a statement.
 
-**Faculty fit triage.** For each program, I wanted a shortlist of 3-5 faculty whose work overlapped with mine. The model is bad at this if you ask it to recommend faculty cold — it hallucinates people, mis-attributes papers, invents affiliations. The model is good at this if you paste in a faculty list and your own research summary and ask it to score overlap with a short evidence quote per ranking. I used it as a filter, not an oracle. The shortlists it produced were always re-checked by reading at least one recent paper of each candidate before I mentioned them in a statement.
+**Critique of a draft that you wrote.** Specific questions work better than "improve this". Where does the draft repeat itself? Which claim in the second paragraph is the weakest? What is the strongest concrete result, and does the introduction use it? You decide what to change and write it yourself. Some schools restrict this too, or ask you to disclose it.
 
-**Draft critique.** This is where AI was most useful and where it's most often mis-used. I never asked the model to write a SOP. I asked it specific structural questions about drafts I'd already written: "where does this draft repeat itself," "which sentence in the second paragraph is the weakest claim," "what's the strongest concrete result in this draft and is it doing enough work in the intro." The output of those questions was about ten times more useful to me than any "rewrite this" output.
+**Checklists.** For each program, keep a list of what is required and what is done. Asking a model to compare the two is simple and useful, because missing documents are easy to overlook across many applications.
 
-**Deadline tracking and pre-submission checks.** A simple workflow: for each program, the model rendered a checklist of what was required and what I had. As pieces came in (recommendations submitted, transcript received) I updated the state and re-asked. This is so low-tech it's almost not worth mentioning, except that I missed almost nothing in my application cycle and that wasn't a coincidence.
+## What to avoid
 
-## Where I'd warn anyone off
+**Writing the statement.** A generated text tends to be general. Specific events and results get replaced by phrases that fit anyone. The reader learns nothing about the applicant.
 
-The places I saw AI products go badly in admissions, both in my own use and in friends':
+**Predicting the chance of admission.** A model will answer "what are my chances?" with a number. It does not know the other applicants, the recommendation letters, or what the committee needs that year. The number looks precise and has nothing behind it.
 
-**Generating SOPs from scratch.** The output is fluent and it has no voice. Adcoms read thousands of essays and the AI-written ones have a tell. Anecdotes get sanded down. Specifics get replaced with abstractions. The structure tends toward a five-paragraph essay shape that nothing else in academia uses. If you can't tell whether your draft was AI-written, ask three people who know you. They'll tell you it doesn't sound like you.
+**Recommending faculty or papers without a source.** Language models invent references. A 2023 study found that [55% of the citations from GPT-3.5 and 18% of those from GPT-4 were fabricated](https://pmc.ncbi.nlm.nih.gov/articles/PMC10484980/). Newer models may do better, but an applicant cannot see from the text which reference is real. Every name and paper needs a link to a page that exists.
 
-**Predicting admissions probabilities.** "Given my stats, what are my chances at X?" The model will give you a number. The number is uncorrelated with reality. Admissions is a function of fit, recommendations, timing, and committee composition — none of which the model knows. The confident percentages you'll get back are the worst kind of LLM output: precise, fluent, and wrong.
+**Mass emails to professors.** A message that says "I read your work on X" and nothing specific gives a professor no reason to answer.
 
-**Recommending faculty cold.** Without a faculty list to anchor against, the model invents people. It will give you names that don't exist at the institution, papers that were written by other people, or research interests that haven't been current for a decade. Anchor every recommendation in a source you've verified.
+## What a good product would do
 
-**Mass-personalizing emails to professors.** Faculty know what these look like. The thoughtful, specific outreach gets a response. The "I read your work on X" generic gets ignored or pattern-matches as AI-generated and damages your standing for a follow-up.
+I would build it as three separate jobs:
 
-## The product I'd want to use
+- **Research.** Search over program pages, faculty pages and recent papers. Every statement has a source. If the source is old, the product says so. Keeping that index current is the hard part, and it is mostly a data problem.
+- **Strategy.** Reasoning with visible assumptions. "This program fits your interest in X" comes with the evidence: which faculty members and which papers. No probabilities.
+- **Writing.** Critique only. It shows where a draft is vague, repeats itself or lacks evidence. It may point to something in the applicant's own profile that would be stronger evidence. It does not write the paragraph.
 
-If I were building an admissions-assistance product (and I've thought about it more than once), I'd structure it around what the model is actually good at and let it refuse the parts it's not.
-
-Three jobs, kept separate:
-
-- **Research.** Grounded retrieval over program pages, faculty pages, and recent papers. Every claim cited. Refusal when the source isn't current. The hardest part of this is the ingestion pipeline — keeping a fresh, structured index of program requirements and faculty work. That's a database problem disguised as an AI problem.
-- **Strategy.** Structured reasoning with explicit assumptions. If the assistant says "this program is a good fit for your interest in X," it should show the evidence: which faculty, which papers, which recent funding. No probability estimates. No confident "chances" numbers.
-- **Writing.** Critique, not generation. Identify where a draft is vague, where it repeats, where the evidence is weak. Suggest the *applicant's own past work* as candidates for stronger evidence — pulled from a profile they uploaded, not invented. The goal is to make the applicant's draft sharper, not to produce a draft.
+The last job could look like this:
 
 ```python
 def critique_statement_of_purpose(draft: str, profile: dict) -> list[Finding]:
@@ -66,27 +62,23 @@ def critique_statement_of_purpose(draft: str, profile: dict) -> list[Finding]:
         findings.append(Finding(
             issue="Past work is described in capability terms, not outcome terms.",
             evidence=quote_paragraph(draft, 'past_work'),
-            suggestion="Pick one project from your profile and add a concrete result — a metric, a publication, a deployed system.",
+            suggestion="Pick one project from your profile and add a concrete result, such as a metric, a publication or a deployed system.",
             source_field='profile.projects',
         ))
     return findings
 ```
 
-The shape of the output matters. Each finding has an issue, the exact evidence in the draft, a concrete suggestion, and a *source field in the applicant's own profile* that the suggestion is anchored against. The model isn't writing a stronger essay. It's pointing at the place where the applicant has a stronger one available and isn't using it.
+Each finding names the problem, quotes the passage, makes a suggestion, and points to a field in the applicant's profile. The applicant can check all four. Nothing in it is new text for the statement.
 
-## What it would have to refuse
+## What it should refuse
 
-The discipline part of building this is the no list. The product I'd want would refuse:
+- Writing a complete statement of purpose.
+- Giving a number for the chance of admission.
+- Naming a faculty member without a source.
+- Rewriting an essay so that it sounds smoother and less like the applicant.
 
-- Writing a complete SOP from scratch.
-- Predicting admissions probability with a number.
-- Naming a faculty member without a citation that anchors the recommendation.
-- "Improving" an essay by replacing the applicant's wording with smoother prose that erases voice.
+These limits should be part of the product, not a line in the terms of use. They keep the applicant within the rules of the schools, and they prevent the mistakes that are hardest to notice.
 
-The refusals aren't a limitation. They're the part that makes the rest of the product honest.
+## Summary
 
-## What this means in practice
-
-Graduate admissions is a place where AI can save applicants a real amount of time on the boring infrastructure of applying and make their own drafts sharper. It is not a place where AI should be writing the application or guessing the outcome. The applicants who use it for the first thing tend to come out ahead. The ones who use it for the second tend to produce identical-sounding essays in a stack of thousands.
-
-The difference between the two outcomes isn't the model. It's product discipline about which jobs are the model's and which jobs aren't.
+AI can save time on the research and organization around an application, and it can point out weak spots in a draft. The statement and the decisions stay with the applicant. A product should be clear about which of these jobs it does.

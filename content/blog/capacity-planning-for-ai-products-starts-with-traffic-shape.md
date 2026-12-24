@@ -1,8 +1,8 @@
 ---
 title: Capacity Planning for AI Products Starts with Traffic Shape
-subtitle: A single QPS number lied to me for a year. The thing that hurt at peak wasn't average load — it was the shape under it.
-date: 2024-02-08
-readingTime: 8 min read
+subtitle: Requests to the same endpoint can differ a lot in cost. Plan for each class of request and its bursts, not for one average QPS number.
+date: 2026-04-23
+readingTime: 6 min read
 tags:
   - Capacity Planning
   - AI Infrastructure
@@ -12,84 +12,89 @@ featured: false
 
 # Capacity Planning for AI Products Starts with Traffic Shape
 
-The system was sized for "200 RPS at peak, with 2× headroom." We tested at 400 RPS in staging and it was fine. The first real Monday morning at scale, we held the same 200 RPS in aggregate and the synthesis path's p99 went from 4 seconds to 38. The dashboards said load was nominal. The bill said we'd over-provisioned. Both were technically true.
+"We can handle 200 requests per second" is only useful if all requests cost about the same. In AI products they often do not. A short classification and a long research answer can arrive at the same endpoint, and each counts as one request.
 
-What actually happened: the aggregate number was masking a heavy-tail problem. The synthesis endpoint had ~3% of traffic by count and ~60% of compute by cost. At peak that 3% lined up with itself — multiple long-tail requests arriving inside the same minute — and the queue ahead of the LLM call grew faster than the workers could drain. The fix wasn't more capacity. It was finally treating "heavy" requests as their own class with their own pool, instead of averaging them into a single QPS number.
+Google's SRE book makes the general point in [The Pitfalls of "Queries per Second"](https://sre.google/sre-book/handling-overload/): different queries can have vastly different resource requirements, so queries per second is a poor measure of capacity. This post applies that to systems that call language models.
 
-That experience changed how I think about capacity planning for anything where request cost varies by an order of magnitude or more. AI products are the loudest example. They're not the only one.
+## Why the average misleads
+
+Take an endpoint with three kinds of requests. The numbers are made up, but the pattern is the point.
 
 <figure class="my-10">
 <svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg" class="w-full rounded-xl border border-white/10 bg-white/[0.02]">
   <g font-family="ui-sans-serif, system-ui" fill="#cbd5e1" font-size="11">
-    <text x="360" y="28" text-anchor="middle" font-size="13" fill="#e2e8f0" font-weight="600">Same endpoint. Three populations.</text>
+    <text x="360" y="28" text-anchor="middle" font-size="13" fill="#e2e8f0" font-weight="600">One endpoint, three classes of requests (example numbers)</text>
     <g transform="translate(40,60)">
       <text x="0" y="0" fill="#94a3b8">cheap (60% of requests, 8% of cost)</text>
       <rect x="0" y="10" width="240" height="14" fill="oklch(0.7 0.16 160 / 60%)"/>
-      <text x="245" y="22" font-size="10" fill="#94a3b8">~80ms p50</text>
+      <text x="245" y="22" font-size="10" fill="#94a3b8">cost per request: 1×</text>
     </g>
     <g transform="translate(40,110)">
       <text x="0" y="0" fill="#94a3b8">standard (37% of requests, 32% of cost)</text>
       <rect x="0" y="10" width="148" height="14" fill="oklch(0.65 0.16 280 / 60%)"/>
-      <text x="153" y="22" font-size="10" fill="#94a3b8">~700ms p50</text>
+      <text x="153" y="22" font-size="10" fill="#94a3b8">about 6.5×</text>
     </g>
     <g transform="translate(40,160)">
       <text x="0" y="0" fill="#94a3b8">heavy (3% of requests, 60% of cost)</text>
       <rect x="0" y="10" width="12" height="14" fill="oklch(0.72 0.18 30 / 70%)"/>
-      <text x="20" y="22" font-size="10" fill="#94a3b8">~4500ms p50 — these are the ones that bite</text>
+      <text x="20" y="22" font-size="10" fill="#94a3b8">150×</text>
     </g>
-    <text x="40" y="216" font-size="10" fill="#64748b">A single "QPS" number averages the green bar with the orange one and tells you nothing about saturation.</text>
+    <text x="40" y="216" font-size="10" fill="#64748b">Bar length is the share of requests. A single QPS number adds the three bars together.</text>
   </g>
 </svg>
 </figure>
 
-## Why AI traffic breaks the average
+In this example the heavy class is 3% of the requests and 60% of the cost. One heavy request costs as much as 150 cheap ones: (60 ÷ 3) ÷ (8 ÷ 60) = 150. If a few more heavy requests than usual arrive in the same minute, the total request rate hardly moves, but the load does.
 
-Two requests at the same endpoint can differ in cost by 100× without looking different from the outside. One is a classification with a 200-token prompt and a 50-token answer. The other is a research synthesis with 5,000 tokens of retrieved context and 1,500 tokens of generation, plus three tool calls. Both show up as one tick on the requests-per-second graph.
+Token counts show how such a gap arises. Say one request has a 200-token prompt and a 50-token answer. Another has 5,000 tokens of retrieved context and a 1,500-token answer. The second handles 26 times as many tokens, before any tool calls are counted.
 
-The average-QPS framing assumes load is approximately stationary in cost. It's not. The right primitive for capacity planning here is *cost per request class*, and the right exercise is figuring out what your classes are.
+## Divide the traffic into classes
 
-For most systems I've worked on, three classes captures 95% of the variance:
+Three classes are often enough to start with:
 
-- **Cheap**: classify, extract, simple rewrite. 50-300ms, near-zero external calls.
-- **Standard**: retrieve-and-summarize, a single LLM call with grounding. 500-2000ms, 1-3 dependencies.
-- **Heavy**: multi-step synthesis, research, planning agents. 3-15 seconds, 5+ dependencies, big token bills.
+- **Cheap.** Classify, extract, simple rewrite. Few or no external calls.
+- **Standard.** One model call with retrieved context, and a few dependencies.
+- **Heavy.** Multi-step synthesis, research, planning agents. Several model calls and many dependencies.
 
-Once you've named the classes, every capacity decision gets clearer — pool sizing, autoscale metrics, SLOs, even quota policy. You stop arguing about "the system" and start arguing about three different sub-systems with three different constraints.
+Use your own traces to draw the lines. A class is useful if its requests have similar cost and similar latency. After that, pool sizes, autoscaling metrics, latency targets and quotas can be set per class.
 
-## What I actually measure
+## What to measure
 
-The QPS number isn't useless; it's just the lagging one. The ones that have predicted pain for me, in roughly the order they catch it:
+- **Queue depth in front of the model calls.** When it rises and stays up, latency will follow. CPU usage can look normal at the same time.
+- **p95 and p99 latency per class.** Percentiles over all requests can hide a class that is in trouble, because a small class barely shows up in them.
+- **Tokens in and out per minute.** This tracks load and cost more closely than the request count does.
+- **Latency of each external dependency.** Vector database, embedding API, model provider. A request with many dependencies is hit more often when one of them slows down.
+- **Cache hit rate, per cache.** When it falls, more requests reach the model.
 
-- **Queue depth at the LLM-call layer.** When this rises and stays risen, you're going to see latency cliffs in the next two minutes. CPU usage and request rate often look fine while this is happening.
-- **p95 and p99 latency by request class.** The aggregate p99 averages a frozen-heavy class with a fine cheap class. The per-class number tells you which one is broken.
-- **Token volume in and out per minute.** This is the real "load" number for anything paying per-token. It correlates with cost long before it correlates with errors.
-- **External dependency p95.** Vector DB, embedding API, model provider. When a dependency degrades by 200ms, the heavy class disproportionately eats it.
-- **Cache hit rate, broken down by what's being cached.** Retrieval-cache hit rate tanking is a leading indicator for queueing pressure on the LLM workers.
+## Concurrency for a slow step
 
-If a dashboard only shows aggregate QPS and CPU, it'll lie to you the same way mine did. The shape is in the per-class breakdown.
+The basic formula is Little's law: requests in flight = arrival rate × time per request. For a model call, the time per request is mostly the provider's latency. It varies with prompt length, answer length and load.
 
-## What concurrency math actually looks like for an LLM step
+Here is an example with assumed numbers. Heavy requests take 6 seconds each. They normally arrive at 0.3 per second and sometimes at 2 per second for one minute.
 
-The instinct from classical capacity planning is to compute "needed concurrency = arrival rate × service time." That instinct is correct, and the trap is in service time. For an LLM call, service time is mostly the model provider's latency, which is mostly out of your control and varies with prompt length and model load.
+- Normal load needs 0.3 × 6 = 1.8 workers, so 2.
+- The burst needs 2 × 6 = 12 workers.
+- A pool of 4 workers ("2, with 2× headroom") finishes 4 ÷ 6 ≈ 0.67 requests per second.
+- During the burst the queue grows by 2 − 0.67 ≈ 1.33 requests per second. After one minute, 80 requests are waiting.
+- The last of them waits 80 ÷ 0.67 ≈ 120 seconds before it starts.
+- After the burst the queue shrinks by 0.67 − 0.3 ≈ 0.37 requests per second, so it takes more than three minutes to empty.
 
-Worked example. The heavy class arrives at 0.3 RPS sustained, with a 15 RPS minute-scale burst. Service time per heavy request averages 6s. Steady state needs ~2 in-flight workers. The burst needs *90*. If the heavy pool is sized for "2 with 2× headroom," the burst queues. The queue serves at 4 workers' service rate, and 90 - 4 = 86 requests pile up at the head until things drain.
+A pool that looks twice as large as necessary still makes some users wait for two minutes. There are three ways to deal with that, and they work together:
 
-The fix is one of:
+- Give the heavy class its own pool, so that it can scale for its bursts without slowing down the cheap class.
+- Limit the number of heavy requests per user or session, so that one client cannot fill the queue.
+- Reject heavy requests early when the queue is too long, with a clear message. The SRE book recommends [queues that are short compared to the thread pool, for example 50% of it or less](https://sre.google/sre-book/addressing-cascading-failures/), so that a server rejects work early when it cannot keep up.
 
-- Pool the heavy class so it can scale to burst-size concurrency without contending with the cheap class.
-- Cap heavy concurrency per user/session so a single client can't fill the queue.
-- Shed heavy requests early when queue depth crosses a threshold, with an honest "this took too long, try again" rather than a 30s timeout the user will rage-click through.
+Adding permanent capacity for the burst also works, but most of it is idle between bursts.
 
-All three usually end up applied. The "more capacity" answer doesn't, because heavy load is bursty enough that you'd be paying for idle workers most hours of the day.
+## Where Kubernetes helps
 
-## Where Kubernetes shows up — and where it doesn't help
+Kubernetes helps with isolation. Each class can have its own Deployment, its own autoscaler and its own resource requests.
 
-Kubernetes is useful for the *isolation* part of this: separate Deployments for cheap and heavy, separate HPAs with separate metrics, separate resource requests so the scheduler doesn't pile them onto the same node.
-
-The thing it doesn't fix is the metric you autoscale on. CPU utilization is a fine signal for the cheap class. It's the wrong signal for the heavy class, because heavy load is mostly waiting on external calls — CPU stays low while wall-clock latency goes through the roof. Autoscaling on queue depth, or on requests-in-flight per pod, predicts saturation better than CPU does for that workload.
+It does not choose the autoscaling metric for you. CPU utilization can be a good signal for the cheap class. It is a poor one for a class that mostly waits for external calls, because the CPU stays idle while requests pile up. Queue depth or requests in flight per pod fit better.
 
 ```yaml
-# What I actually want for the heavy pool — queue-depth driven, not CPU driven.
+# Example values. The pool scales on queue depth, not on CPU.
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata: { name: synthesis-pool }
@@ -107,21 +112,19 @@ spec:
         target: { type: AverageValue, averageValue: "3" }
 ```
 
-That config says: if average queue depth across the pool stays above 3, scale up. CPU isn't mentioned. The actual saturation indicator is what we autoscale on.
+With `AverageValue`, the autoscaler [divides the metric by the number of pods](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) before it compares it with the target. This configuration aims for about three queued requests per pod.
 
-## What a good capacity-planning artifact looks like
+## What the plan should contain
 
-The deliverable from a capacity exercise shouldn't be "we can handle N RPS." It should be:
+"We can handle N requests per second" is hard to check and goes out of date without notice. A more useful result has four parts:
 
-- A table of request classes with arrival rate (steady, burst), service time (p50, p95), and external dependencies per request.
-- A concurrency budget per class, with explicit pool sizes and burst headroom.
-- The metric each pool autoscales on, and why that metric is the saturation indicator.
-- A degradation plan: which class sheds first when the system bends, and what the user sees when it does.
+- A table of request classes with normal and burst arrival rate, p50 and p95 service time, and dependencies per request.
+- A concurrency budget per class, with pool size and burst headroom.
+- The autoscaling metric for each pool, and why that metric shows saturation.
+- A degradation plan: which class is rejected first, and what its users see.
 
-That artifact survives growth. "We can handle 200 RPS" doesn't, because it's already wrong by the next quarter and nobody can tell why.
+When traffic changes, you can update one row and see what follows from it.
 
-## The thing I keep relearning
+## Summary
 
-The capacity number that matters most isn't the one for the average request. It's the one for the request class that costs you the most per unit and arrives in correlated bursts. Find that class first. Plan for its burst, not the aggregate average. Everything else is easier once that's done.
-
-Good capacity planning isn't about proving the system can take it. It's about knowing exactly which part bends, what gets shed when it bends, and what users see when it does. Anything less is a guess in a spreadsheet.
+Find the class that costs the most per request and arrives in bursts. Plan for its burst, not for the overall average. Then decide what the system rejects when that is not enough, and what users see when it happens.
