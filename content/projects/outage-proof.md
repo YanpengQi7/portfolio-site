@@ -17,7 +17,7 @@ Your database restarts for three seconds. Does your app come back?
 
 This command line tool starts a copy of your Node.js app, breaks each service it connects to, and shows what goes down with it. After you or your coding agent fix the problem, it repeats the same outage to check the fix. It needs no code changes, no config and no dependencies.
 
-```sh
+```
 npx outage-proof
 ```
 
