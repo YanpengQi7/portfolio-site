@@ -49,7 +49,8 @@ export default function AIChat() {
             letterSpacing: '-0.01em',
           }}
         >
-          Trained on real resume + projects. It only answers from real data.
+          It searches my profile, project pages and posts for the words in your
+          question, and answers from what it finds.
         </p>
 
         <div
@@ -88,18 +89,18 @@ export default function AIChat() {
             />
             <span>chat.tsx</span>
             <span style={{ marginLeft: 'auto', opacity: 0.7 }}>
-              Powered by Gemini 2.5 Flash + RAG
+              Gemini 2.5 Flash + keyword search
             </span>
           </div>
           {[
-            { who: 'you', body: 'How does the RAG pipeline in Admitly work?' },
+            { who: 'you', body: 'What does outage-proof do?' },
             {
               who: 'ai',
               body: (
                 <>
-                  Hybrid search: <code>BM25</code> for keyword precision,{' '}
-                  <code>pgvector</code> for dense embeddings, <code>RRF</code> re-ranking
-                  on top. Achieves <b>92%</b> factual precision on the eval set.
+                  It starts a copy of a Node.js app, breaks each service it connects to,
+                  and shows what goes down with it. It found crashes in <b>NodeBB</b> and{' '}
+                  <b>Directus</b>.
                 </>
               ),
             },

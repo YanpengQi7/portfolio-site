@@ -18,7 +18,7 @@ const BOOT_LINES = [
   '╚══════════════════════════════════╝',
   '',
   '[✓] Mounting /content',
-  '[✓] Loading RAG pipeline',
+  '[✓] Loading keyword search',
   '[✓] Connecting to Gemini 2.5 Flash',
   '[✓] Ready.',
   '',

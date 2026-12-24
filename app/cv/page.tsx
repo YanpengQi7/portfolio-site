@@ -465,7 +465,7 @@ export default function CvPage() {
                   <div className="text-xs uppercase tracking-[0.22em] text-cyan-300 mb-2">Next Step</div>
                   <h2 className="text-2xl font-semibold text-white mb-2">Want the conversational version?</h2>
                   <p className="text-sm leading-7 text-muted-foreground max-w-2xl">
-                    You can also ask the AI chat about my experience, projects, or technical decisions. It answers from my actual resume and project content.
+                    You can also ask the AI chat about my experience, projects, or technical decisions. It searches my profile, project pages and posts by keyword, and answers from what it finds.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">

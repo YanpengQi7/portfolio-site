@@ -4,8 +4,8 @@ import { lines } from '@/lib/terminal/utils'
 export const whoami: CommandHandler = async () => {
   return lines([
     'Yanpeng Qi',
-    'Senior SRE at Instacart, building production AI systems, RAG pipelines,',
-    'multi-agent workflows, and full-stack product experiences.',
-    'Current focus: grounded AI products, applied infra, and practical UX.',
+    'Senior SRE at Instacart. Builds AI tools for incident response, and',
+    'breaks servers and databases on purpose to see what users get.',
+    'Try: ls projects',
   ])
 }

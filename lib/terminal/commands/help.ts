@@ -8,7 +8,7 @@ export const help: CommandHandler = async () => {
     '  whoami             Short profile summary',
     '  ls [path]          List content files',
     '  cat <path>         Read a markdown file from content/',
-    '  ask "<question>"   Send a question through the RAG chat pipeline',
+    '  ask "<question>"   Ask the site chat (keyword search over content/)',
     '  open <route>       Navigate to a route like /blog or projects',
     '  theme dark|light   Switch the site theme',
     '  clear              Clear the terminal history',

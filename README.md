@@ -32,7 +32,7 @@ cp .env.example .env.local
 
 - App Router portfolio pages
 - MD content-backed project detail pages
-- AI chat with grounded resume/project context
+- AI chat over the site's own text. Paragraphs from `content/` are found by keyword scoring (`lib/ai/retrieval.ts`) and sent to the model with the question. There are no embeddings and no vector search.
 - Live signals panel with Last.fm, WakaTime, weather, local time, movement, and reading slots
 - Provider fallback: Gemini -> Groq
 - Optional Upstash rate limiting for `/api/chat`

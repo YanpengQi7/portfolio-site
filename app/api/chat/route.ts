@@ -72,12 +72,12 @@ export async function POST(req: Request) {
     conversationId = crypto.randomUUID(),
   }: { messages: UIMessage[]; conversationId?: string } = await req.json()
 
-  // Extract last user message text for RAG (UIMessage parts array)
+  // Extract last user message text for retrieval (UIMessage parts array)
   const lastUserMessage = messages.findLast(m => m.role === 'user')
   const lastUserText = getMessageText(lastUserMessage)
   const retrievalQuery = buildRetrievalQuery(messages, lastUserText)
 
-  // RAG: retrieve relevant content chunks. Include recent user turns so
+  // Find matching paragraphs by keyword (no vector search). Include recent user turns so
   // follow-up questions like "what about that project?" keep their subject.
   const rag = await retrieveRag(retrievalQuery, 6)
   const context = rag.context

@@ -72,7 +72,7 @@ function ModelBadge({ provider }: { provider?: string }) {
       <span className={`w-1.5 h-1.5 rounded-full ${info.dotClass} animate-pulse`} />
       <span className="font-medium">{info.label}</span>
       <span className="opacity-40">·</span>
-      <span>RAG</span>
+      <span>keyword search</span>
       {info.isFallback && (
         <>
           <span className="opacity-40">·</span>
@@ -147,8 +147,8 @@ function RagPanel({ rag }: { rag: NonNullable<AssistantMetadata['rag']> }) {
         className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full glass border border-white/10 text-muted-foreground hover:text-white hover:border-cyan-400/30 transition-all"
       >
         <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-        <span>RAG · {rag.chunks.length} chunk{rag.chunks.length === 1 ? '' : 's'} retrieved</span>
-        {rag.fallback && <span className="text-amber-300">· fallback</span>}
+        <span>{rag.chunks.length} passage{rag.chunks.length === 1 ? '' : 's'} given to the model</span>
+        {rag.fallback && <span className="text-amber-300">· no keyword match</span>}
         <svg className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
@@ -226,7 +226,7 @@ export default function ChatPage() {
       },
       {
         id: 'retrieve',
-        label: hasMeta ? `Retrieved ${chunkCount} chunk${chunkCount === 1 ? '' : 's'}` : 'Retrieving from RAG',
+        label: hasMeta ? `Found ${chunkCount} passage${chunkCount === 1 ? '' : 's'}` : 'Searching by keyword',
         status: hasMeta ? 'done' : (status === 'submitted' ? 'pending' : 'active'),
       },
       {
@@ -279,7 +279,7 @@ export default function ChatPage() {
               <div className="text-4xl mb-4 animate-float inline-block">🤖</div>
               <h1 className="text-2xl font-bold text-white mb-2">Ask me anything</h1>
               <p className="text-muted-foreground text-sm mb-8">
-                AI trained on Yanpeng&apos;s resume & projects. Grounded answers only.
+                It searches Yanpeng&apos;s profile, projects and posts by keyword, and answers from what it finds.
               </p>
               <div className="grid gap-2 max-w-md mx-auto">
                 {SUGGESTIONS.map((s, i) => (
@@ -371,7 +371,7 @@ export default function ChatPage() {
             </Button>
           </form>
           <p className="text-xs text-muted-foreground/60 text-center mt-2">
-            Answers grounded in Yanpeng&apos;s actual resume · Stateful demo conversation
+            Answers come from the text on this site. An AI model writes them, so check what matters.
           </p>
         </div>
       </div>
