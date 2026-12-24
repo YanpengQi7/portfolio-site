@@ -77,9 +77,32 @@ const PROJECTS = [
     url: 'https://ai-reliability-copilot.vercel.app/',
     accent: 'text-blue-400 border-blue-400/20 bg-blue-400/8',
     bullets: [
-      'Built an incident-response copilot that turns raw Datadog, PagerDuty, Sentry, and on-call context into a structured nine-section reliability report.',
-      'Designed bilingual prompt flows, sample incident scenarios, eval surfaces, and knowledge-base affordances for repeatable SRE-style analysis.',
-      'Shipped a production Vercel demo with request limiting, JSON alert parsing, and a workflow optimized for fast triage during high-pressure incidents.',
+      'Built an incident copilot: paste an alert, and a read-only agent collects metrics, logs, deploys and runbooks and returns a diagnosis whose factual claims link to their evidence.',
+      'Tested it on recorded failures of a real vLLM server. With a check that the engine must answer, and after fixing a bug the test exposed, it ranked the right cause first in all 12 stuck-engine runs.',
+      'Compared the agent with a single model call on ten simulated faults and published the result: 24 of 29 runs against 24 of 30, so the agent did not win.',
+    ],
+  },
+  {
+    title: 'inference-outage-lab',
+    period: '2026',
+    url: 'https://github.com/YanpengQi7/inference-outage-lab',
+    linkLabel: 'Source code',
+    accent: 'text-orange-400 border-orange-400/20 bg-orange-400/8',
+    bullets: [
+      'Built a lab that runs two real vLLM servers behind a gateway, breaks one under load, and records what each client got.',
+      'Showed that a frozen server is worse than a dead one: with one of two servers frozen, some requests waited 15 seconds for the first token.',
+      'Tested Kubernetes probes: /health does not notice a stuck engine, and /health_generate with short limits takes it out of service after 7 seconds.',
+    ],
+  },
+  {
+    title: 'outage-proof',
+    period: '2026',
+    url: 'https://github.com/YanpengQi7/outage-proof',
+    linkLabel: 'Source code',
+    accent: 'text-rose-400 border-rose-400/20 bg-rose-400/8',
+    bullets: [
+      'Built a command line tool that starts a copy of a Node.js app, breaks each service it connects to, and shows what goes down with it.',
+      'Found crashes in NodeBB and Directus with it. The NodeBB fix is merged.',
     ],
   },
   {
@@ -410,7 +433,7 @@ export default function CvPage() {
                         rel="noopener noreferrer"
                         className="mt-4 inline-flex text-sm font-medium text-cyan-300 transition-colors hover:text-white"
                       >
-                        Live demo
+                        {'linkLabel' in project ? project.linkLabel : 'Live demo'}
                       </a>
                     )}
                   </div>
