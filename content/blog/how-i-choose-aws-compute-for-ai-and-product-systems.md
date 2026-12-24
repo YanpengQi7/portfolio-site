@@ -2,6 +2,7 @@
 title: How I Choose AWS Compute for AI and Product Systems
 subtitle: Four questions about the workload decide most of it. The service comes last.
 date: 2026-04-23
+updated: 2026-12-24
 readingTime: 5 min read
 tags:
   - AWS

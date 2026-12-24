@@ -2,6 +2,7 @@
 title: Continuous Batching Changes How I Think About LLM Serving
 subtitle: Before you change the model or buy a bigger GPU, check whether the scheduler keeps the GPU busy with useful work.
 date: 2026-04-23
+updated: 2026-12-24
 readingTime: 5 min read
 tags:
   - LLM Serving

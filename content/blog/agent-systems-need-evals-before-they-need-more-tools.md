@@ -2,6 +2,7 @@
 title: Agent Systems Need Evals Before They Need More Tools
 subtitle: Every tool adds a step that can fail. An eval shows which step is failing now.
 date: 2026-04-23
+updated: 2026-12-24
 readingTime: 5 min read
 tags:
   - Agents

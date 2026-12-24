@@ -2,6 +2,7 @@
 title: Your Personal GPT Should Be a Knowledge System, Not a Prompt Wrapper
 subtitle: A system prompt sets the tone. A useful personal assistant also has to find the right material in your own notes.
 date: 2026-04-23
+updated: 2026-12-24
 readingTime: 5 min read
 tags:
   - Personal AI

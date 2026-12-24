@@ -69,6 +69,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <article className="glow-card rounded-[32px] p-6 md:p-8 lg:p-10 animate-fade-up">
           <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.18em] text-muted-foreground mb-5">
             <span>{post.date}</span>
+            {post.updated && (
+              <>
+                <span className="h-1 w-1 rounded-full bg-white/25" />
+                <span>Updated {post.updated}</span>
+              </>
+            )}
             <span className="h-1 w-1 rounded-full bg-white/25" />
             <span>{post.readingTime}</span>
           </div>

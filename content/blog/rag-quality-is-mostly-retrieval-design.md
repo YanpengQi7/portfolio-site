@@ -2,6 +2,7 @@
 title: Why RAG Quality Is Mostly Retrieval Design
 subtitle: Before you blame the model for a wrong answer, check whether the right text ever reached the prompt.
 date: 2026-04-23
+updated: 2026-12-24
 readingTime: 5 min read
 tags:
   - RAG

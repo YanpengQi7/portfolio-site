@@ -2,6 +2,7 @@
 title: "I Thought My Prompt Tuning Raised Quality 4%. Then I Added Repeats — It Was Noise."
 subtitle: A single-shot eval gave me a clean prompt-version ranking and a tidy +4% improvement. Three repeats per cell showed the within-cell variance was larger than every gap I was measuring.
 date: 2026-12-17
+updated: 2026-12-24
 readingTime: 7 min read
 tags:
   - Evals
@@ -36,7 +37,7 @@ Every single-shot score is one sample from a distribution. My analyzer runs at `
 
 So I did the boring thing. I ran each cell **three times** and reported **mean ± standard deviation** instead of a single number.
 
-The within-cell standard deviation came back at **0.2–0.46**. Every gap I had been comparing between prompt versions was **0.02–0.13**.
+The pooled standard deviation came back at **0.25–0.30**. Every gap I had been comparing between prompt versions was **0.02–0.13**.
 
 The error bars were bigger than the signal.
 
@@ -59,9 +60,9 @@ For these 5 scenarios and this rubric, **all three prompts are statistically tie
 Repeats don't just delete findings. They tell you which ones are real — and two effects held up across all three independent runs:
 
 1. **v2 was the weakest in every run.** Each individual delta is in-noise, but the *ordering* reproduced 3 times out of 3. That consistency is weak-but-real evidence that v2's hard gates cost a little. Enough to say "don't default to v2"; not enough to quantify the cost.
-2. **Chinese scored below English in nearly every cell** (en 4.64 ± 0.25 vs zh 4.49 ± 0.29). This was the most reproducible effect in the whole dataset — far more robust than any prompt-version gap. That's where the real signal is, and where I'll point future work.
+2. **Chinese scored below English in 11 of 14 cells** (en 4.64 ± 0.25 vs zh 4.49 ± 0.29). This was the most reproducible effect in the whole dataset — far more robust than any prompt-version gap. That's where the real signal is, and where I'll point future work.
 
-So I did change my default prompt to v3 — but for an honest reason. Not "it scored higher" (it didn't, within noise). It's tied with v1 on quality *and* strictly better-maintained for the bilingual case: its Chinese brevity guard makes v3 ≥ v2 in Chinese in every scenario, at no measured cost in English. "Tied on quality, better engineered" is a defensible reason to ship. "+4%" was not.
+So I did change my default prompt to v3 — but for an honest reason. Not "it scored higher" (it didn't, within noise). It's tied with v1 on quality *and* strictly better-maintained for the bilingual case: with its Chinese brevity guard, v3 scored above v2 in Chinese in 3 of the 4 scenarios both completed, at no measured cost in English. "Tied on quality, better engineered" is a defensible reason to ship. "+4%" was not.
 
 ## The takeaways I'd actually generalize
 
@@ -75,13 +76,13 @@ So I did change my default prompt to v3 — but for an honest reason. Not "it sc
 
 Here's the honest ceiling on everything above: my judge is the same model family as my analyzer. It's grading a relative of its own output. I expect a 10–20% optimistic bias, and **mean ± std only proves a score is *stable*, not that it's *correct*.** I've made my measurements precise; I haven't yet shown they're accurate.
 
-So I ran the first version of the experiment that probes that gap. I had an *independent annotator from a different model family* (Claude, where the analyzer and judge are both DeepSeek) blind-score 18 analyses, then compared it to the judge. The result was sharper than I expected:
+So I ran the first version of the experiment that probes that gap. I kept 20 analyses fixed and had a model from a different family (Claude Sonnet 4.6, where the analyzer and judge are both DeepSeek) score them again. The [result](https://github.com/YanpengQi7/ai-reliability-copilot/blob/main/EVALUATION.md):
 
-- The judge agrees within ±1 point **97.8%** of the time — it's never wildly off.
-- But it rated **higher on all 18 analyses** (mean bias **+0.36**, never once lower). The optimism I'd only hypothesized in my limitations section is real and one-directional.
-- And its *rank* agreement was weak (Spearman ρ ≈ 0.30) — for the **same reason** the prompt comparison was inconclusive. When almost everything scores 4–5, there's barely any rank signal left to agree on. The ceiling effect that hid the prompt differences also limits how well any two graders can agree on ordering.
+- The DeepSeek judge scored **0.24 higher overall** (4.48 against 4.24). That is about 5%, so my guess of 10–20% was too high.
+- The gap was largest for actionability and completeness (0.40 each). There was none for safety.
+- The two judges were within half a point of each other on 70% of the analyses, and their scores correlated only moderately (Pearson r = 0.59).
 
-That's cross-family agreement, not human ground truth — a human labeling pass is still the honest gold standard, and it's the next thing I owe this project. But even the cheap version turned "I think my judge is biased" into "my judge is biased by +0.36, always upward, and the rubric's ceiling is the thing to fix." If the judge had tracked the independent grader perfectly, that would've earned the pipeline trust. It didn't — and that's a more useful finding than any prompt comparison.
+That's agreement between two models, not human ground truth. A human labeling pass is still the next thing I owe this project. But it turned "I think my judge is biased" into a number, and the number was not the one I had guessed.
 
 That's the loop I think reliability work on LLMs actually is: not "I tuned a prompt," but "I built enough instrumentation to know when a number is real — including when it tells me I was wrong."
 

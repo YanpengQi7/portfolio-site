@@ -22,10 +22,16 @@ export interface BlogPost {
   title: string
   subtitle: string
   date: string
+  updated?: string
   readingTime: string
   tags: string[]
   featured: boolean
   contentHtml: string
+}
+
+// YAML turns an unquoted date into a Date object.
+function toDay(value: string | Date): string {
+  return typeof value === 'string' ? value : new Date(value).toISOString().slice(0, 10)
 }
 
 function escapeHtml(value: string): string {
@@ -177,7 +183,8 @@ export async function getBlogPost(slug: string): Promise<BlogPost | null> {
       slug: data.slug || slug,
       title: data.title,
       subtitle: data.subtitle,
-      date: typeof data.date === 'string' ? data.date : new Date(data.date).toISOString().slice(0, 10),
+      date: toDay(data.date),
+      updated: data.updated ? toDay(data.updated) : undefined,
       readingTime: data.readingTime || '5 min read',
       tags: data.tags || [],
       featured: data.featured || false,

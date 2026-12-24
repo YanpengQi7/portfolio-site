@@ -2,6 +2,7 @@
 title: Capacity Planning for AI Products Starts with Traffic Shape
 subtitle: Requests to the same endpoint can differ a lot in cost. Plan for each class of request and its bursts, not for one average QPS number.
 date: 2026-04-23
+updated: 2026-12-24
 readingTime: 6 min read
 tags:
   - Capacity Planning

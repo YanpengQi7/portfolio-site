@@ -2,6 +2,7 @@
 title: Kubernetes, Lambda, and Fargate Are Different Abstractions, Not Just Different Services
 subtitle: They differ in what you own and what AWS owns. Choose the part you are willing to operate.
 date: 2026-04-23
+updated: 2026-12-24
 readingTime: 5 min read
 tags:
   - AWS

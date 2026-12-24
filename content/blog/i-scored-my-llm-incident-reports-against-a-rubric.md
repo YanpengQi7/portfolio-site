@@ -2,6 +2,7 @@
 title: I Scored My LLM's Incident Reports Against a Rubric. Here's What Broke.
 subtitle: Five scenarios, five dimensions and an LLM as the judge. The first runs said more about the judge and the rubric than about the prompts.
 date: 2026-06-02
+updated: 2026-12-24
 readingTime: 7 min read
 tags:
   - Evals

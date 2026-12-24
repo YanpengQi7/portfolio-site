@@ -2,6 +2,7 @@
 title: How AI Should Actually Help in Graduate Admissions
 subtitle: Use it for research, checklists and critique. Do not use it to write the statement or to predict the result.
 date: 2026-04-23
+updated: 2026-12-24
 readingTime: 5 min read
 tags:
   - AI Product

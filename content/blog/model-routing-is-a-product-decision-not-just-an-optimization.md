@@ -2,6 +2,7 @@
 title: Model Routing Is a Product Decision, Not Just an Optimization
 subtitle: The router is easy to build. Deciding which calls need the best model is the work.
 date: 2026-04-23
+updated: 2026-12-24
 readingTime: 5 min read
 tags:
   - Model Routing

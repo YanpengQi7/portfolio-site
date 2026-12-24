@@ -2,6 +2,7 @@
 title: Config-Driven Systems Scale Teams Better Than Hard-Coded Flows
 subtitle: If every new variant of a flow needs a code change, the platform team becomes the queue. What to move into config, what to keep in code, and how to check it.
 date: 2026-04-23
+updated: 2026-12-24
 readingTime: 6 min read
 tags:
   - System Design

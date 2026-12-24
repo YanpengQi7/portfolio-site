@@ -2,6 +2,7 @@
 title: AI Code Review in CI Needs Scopes, Rubrics, and Escalation
 subtitle: A bot that comments on everything gets ignored. Narrow scopes, written criteria and a posting threshold keep the useful findings visible.
 date: 2026-04-23
+updated: 2026-12-24
 readingTime: 5 min read
 tags:
   - CI/CD
