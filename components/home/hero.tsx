@@ -167,8 +167,8 @@ function KeynoteHero() {
             textWrap: 'balance',
           }}
         >
-          Senior SRE at Instacart, building production AI systems — RAG pipelines,
-          multi-agent orchestration, LLM integrations at scale.
+          Senior SRE at Instacart. I build AI tools for incident response, and I
+          break servers and databases on purpose to see what users get.
         </p>
         <div
           style={{

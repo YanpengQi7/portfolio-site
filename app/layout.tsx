@@ -7,11 +7,11 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Yanpeng Qi — Senior SRE & AI Builder',
-  description: 'Senior Site Reliability Engineer at Instacart. Building AI systems with RAG, multi-agent orchestration, and LLM integrations at scale.',
+  description: 'Senior SRE at Instacart. AI tools for incident response, and tests that break servers and databases on purpose to see what users get.',
   metadataBase: new URL('https://yanpengqi.com'),
   openGraph: {
     title: 'Yanpeng Qi — Senior SRE & AI Builder',
-    description: 'Senior SRE at Instacart building production AI systems, RAG pipelines, multi-agent workflows, and practical product experiences.',
+    description: 'Senior SRE at Instacart. AI tools for incident response, and tests that break servers and databases on purpose to see what users get.',
     url: 'https://yanpengqi.com',
     siteName: 'Yanpeng Qi',
     type: 'website',
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Yanpeng Qi — Senior SRE & AI Builder',
-    description: 'Senior SRE at Instacart building production AI systems, RAG pipelines, multi-agent workflows, and practical product experiences.',
+    description: 'Senior SRE at Instacart. AI tools for incident response, and tests that break servers and databases on purpose to see what users get.',
   },
   icons: {
     icon: '/icon',

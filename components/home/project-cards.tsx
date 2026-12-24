@@ -170,7 +170,7 @@ export default function ProjectCards({ featured }: { featured: Project[] }) {
             color: 'var(--ink)',
           }}
         >
-          Things I&apos;ve built with AI at the core.
+          Things I&apos;ve built.
         </h2>
         <div
           className="apple-project-row"

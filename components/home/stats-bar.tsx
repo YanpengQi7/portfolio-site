@@ -1,11 +1,15 @@
-const STATS = [
-  { num: '7', suffix: '+', label: 'Years building software' },
-  { num: '12', suffix: '', label: 'AI projects shipped' },
-  { num: '100M', suffix: '+', label: 'Requests served' },
-  { num: '1', suffix: '', label: 'Engineer, end-to-end' },
-]
+import Link from 'next/link'
+import { PUBLIC_REPOS } from '@/lib/repositories'
 
-export default function StatsBar() {
+// Each stat links to the page that backs it up.
+export default function StatsBar({ postCount }: { postCount: number }) {
+  const stats = [
+    { num: '5', suffix: '+', label: 'Years building software', href: '/cv' },
+    { num: '1M', suffix: '+', label: 'Users on a product I worked on', href: '/cv' },
+    { num: String(PUBLIC_REPOS.length), suffix: '', label: 'Public repos to read', href: '/repositories' },
+    { num: String(postCount), suffix: '', label: 'Posts', href: '/blog' },
+  ]
+
   return (
     <section
       style={{
@@ -24,14 +28,16 @@ export default function StatsBar() {
         }}
         className="apple-stats-grid"
       >
-        {STATS.map((s, i) => (
-          <div
+        {stats.map((s, i) => (
+          <Link
             key={s.label}
+            href={s.href}
             style={{
               padding: '48px 24px',
               textAlign: 'center',
+              textDecoration: 'none',
               borderRight:
-                i < STATS.length - 1 ? '0.5px solid var(--rule)' : 'none',
+                i < stats.length - 1 ? '0.5px solid var(--rule)' : 'none',
             }}
             className="apple-stat-cell"
           >
@@ -61,7 +67,7 @@ export default function StatsBar() {
             >
               {s.label}
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </section>

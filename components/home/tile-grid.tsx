@@ -53,7 +53,7 @@ const cta: React.CSSProperties = {
   textDecoration: 'none',
 }
 
-function AdmitlyAnim() {
+function CopilotAnim() {
   return (
     <svg
       width="100%"
@@ -80,24 +80,24 @@ function AdmitlyAnim() {
       <path d="M300 130 L420 85" stroke="rgba(255,255,255,.18)" strokeWidth="1" fill="none" />
       <g>
         <circle cx="40" cy="85" r="18" fill="url(#adGrad)" />
-        <text x="40" y="125" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.7)">query</text>
+        <text x="40" y="125" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.7)">alert</text>
       </g>
       <g>
         <circle cx="160" cy="85" r="22" fill="url(#adGrad)" opacity=".88" />
-        <text x="160" y="130" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.7)">embed</text>
+        <text x="160" y="130" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.7)">agent</text>
       </g>
       <g>
         <circle cx="300" cy="40" r="14" fill="url(#adGrad)" />
-        <text x="300" y="22" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.6)">BM25</text>
+        <text x="300" y="22" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.6)">metrics</text>
         <circle cx="300" cy="85" r="14" fill="url(#adGrad)" />
-        <text x="300" y="108" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.6)">vec</text>
+        <text x="300" y="108" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.6)">logs</text>
         <circle cx="300" cy="130" r="14" fill="url(#adGrad)" />
-        <text x="300" y="152" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.6)">RRF</text>
+        <text x="300" y="152" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.6)">runbooks</text>
       </g>
       <g>
         <circle cx="420" cy="85" r="22" fill="url(#adGrad)" />
         <circle cx="420" cy="85" r="22" fill="none" stroke="#2997ff" strokeWidth="1" style={{ transformOrigin: '420px 85px', animation: 'apple-adPulse 2.4s ease-out infinite' }} />
-        <text x="420" y="130" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.7)">answer</text>
+        <text x="420" y="130" textAnchor="middle" fontFamily="ui-monospace,SF Mono,monospace" fontSize="9" fill="rgba(255,255,255,.7)">diagnosis</text>
       </g>
       <circle r="3" fill="#2997ff" filter="url(#adGlow)">
         <animateMotion dur="3.2s" repeatCount="indefinite" path="M40 85 L160 85 L300 40 L420 85" />
@@ -114,10 +114,10 @@ function AdmitlyAnim() {
 
 function CoreStack() {
   const rows = [
-    { k: 'Eval', v: 'LLM-as-judge · 92%' },
-    { k: 'Route', v: 'Haiku → Sonnet' },
-    { k: 'Retrieve', v: 'BM25 + vec + RRF' },
-    { k: 'Index', v: 'chunked · cached' },
+    { k: 'Test', v: 'repeated runs · public reports' },
+    { k: 'Break', v: 'killed and frozen servers' },
+    { k: 'Check', v: 'citations or no diagnosis' },
+    { k: 'Retrieve', v: 'BM25 + vectors + RRF' },
   ]
   return (
     <div
@@ -259,7 +259,7 @@ function useTileSpotlight() {
   }, [])
 }
 
-export default function TileGrid() {
+export default function TileGrid({ recentPosts }: { recentPosts: { slug: string; title: string }[] }) {
   useTileSpotlight()
   return (
     <section
@@ -308,7 +308,7 @@ export default function TileGrid() {
             gap: 16,
           }}
         >
-          {/* Span-6 split — Admitly hero tile */}
+          {/* Span-6 split — AI Reliability Copilot hero tile */}
           <article
             className="apple-tile apple-spotlight"
             style={{
@@ -327,19 +327,19 @@ export default function TileGrid() {
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <div style={{ ...eyebrow, color: 'rgba(245,245,247,.7)' }}>Featured</div>
               <h3 style={{ ...tileTitle, color: '#f5f5f7' }}>
-                Admitly. Your AI study-abroad consultant.
+                AI Reliability Copilot.
               </h3>
               <p style={{ ...tileSub, color: 'rgba(245,245,247,.78)' }}>
-                Hybrid search · pgvector · Claude · LLM-as-judge. End-to-end.
+                Paste a production alert. Get a diagnosis where every factual claim links to its evidence.
               </p>
-              <Link href="/projects/admitly" style={{ ...cta, color: '#2997ff' }}>
-                Read case study →
+              <Link href="/projects/ai-reliability-copilot" style={{ ...cta, color: '#2997ff' }}>
+                Read how it was tested →
               </Link>
             </div>
-            <AdmitlyAnim />
+            <CopilotAnim />
           </article>
 
-          {/* Span-3 accent — Production AI Core */}
+          {/* Span-3 accent — Specialty */}
           <article
             className="apple-tile apple-spotlight apple-tile-accent"
             style={{
@@ -350,13 +350,13 @@ export default function TileGrid() {
             }}
           >
             <div style={eyebrow}>Specialty</div>
-            <h3 style={tileTitle}>Production AI Core.</h3>
+            <h3 style={tileTitle}>The parts around the model.</h3>
             <p style={tileSub}>
-              Retrieval, orchestration, reliability. The boring parts that make the
-              magic real.
+              Retrieval, evals and reliability. The code for each part below is
+              public.
             </p>
-            <Link href="/#work" style={cta}>
-              How I think about it →
+            <Link href="/repositories" style={cta}>
+              See the repos →
             </Link>
             <CoreStack />
           </article>
@@ -427,17 +427,21 @@ export default function TileGrid() {
                 marginTop: 'auto',
               }}
             >
-              <li className="hairline-b" style={{ paddingBottom: 10 }}>
-                <Link href="/blog" style={{ color: 'inherit', textDecoration: 'none' }}>
-                  How I think about RAG eval harnesses
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog" style={{ color: 'inherit', textDecoration: 'none' }}>
-                  Routing models without lighting money on fire
-                </Link>
-              </li>
+              {recentPosts.map((post, i) => (
+                <li
+                  key={post.slug}
+                  className={i < recentPosts.length - 1 ? 'hairline-b' : undefined}
+                  style={{ paddingBottom: i < recentPosts.length - 1 ? 10 : 0 }}
+                >
+                  <Link href={`/blog/${post.slug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                    {post.title}
+                  </Link>
+                </li>
+              ))}
             </ul>
+            <Link href="/blog" style={cta}>
+              All posts →
+            </Link>
           </article>
 
           {/* Span-2 — Open source */}
@@ -452,10 +456,10 @@ export default function TileGrid() {
             <div style={eyebrow}>Open source</div>
             <h3 style={tileTitle}>Repos.</h3>
             <p style={tileSub}>
-              A public trail of small, sharp tools and experiments.
+              A copilot for incidents, two outage tools and a memory server for Claude Code.
             </p>
             <Link href="/repositories" style={{ ...cta, marginTop: 'auto' }}>
-              View on GitHub →
+              See the repos →
             </Link>
           </article>
         </div>

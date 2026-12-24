@@ -7,22 +7,30 @@ import StatsBar from '@/components/home/stats-bar'
 import TileGrid from '@/components/home/tile-grid'
 import ProjectCards from '@/components/home/project-cards'
 import AIChat from '@/components/home/ai-chat'
-import Continuity from '@/components/home/continuity'
+import Results from '@/components/home/results'
 import Footer from '@/components/home/footer'
-import type { Project } from '@/lib/content'
+import type { BlogPost, Project } from '@/lib/content'
 
-export default function HomePageClient({ featured }: { featured: Project[] }) {
+export default function HomePageClient({
+  featured,
+  recentPosts,
+  postCount,
+}: {
+  featured: Project[]
+  recentPosts: Pick<BlogPost, 'slug' | 'title'>[]
+  postCount: number
+}) {
   return (
     <>
       <LandingSplash />
       <TopNav />
       <main style={{ background: 'var(--bg-apple)', color: 'var(--ink)' }}>
         <Hero variant="keynote" />
-        <StatsBar />
-        <TileGrid />
+        <StatsBar postCount={postCount} />
+        <TileGrid recentPosts={recentPosts} />
         <ProjectCards featured={featured} />
+        <Results />
         <AIChat />
-        <Continuity />
       </main>
       <Footer />
     </>
