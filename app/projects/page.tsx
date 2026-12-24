@@ -6,15 +6,15 @@ import ProjectCard from '@/components/project-card'
 
 export const metadata = {
   title: 'Yanpeng Qi — Projects',
-  description: 'AI-powered products built end-to-end across admissions, finance, automation, and retrieval.',
+  description: 'Open source reliability tools and AI products by Yanpeng Qi.',
   openGraph: {
     title: 'Yanpeng Qi — Projects',
-    description: 'AI-powered products built end-to-end across admissions, finance, automation, and retrieval.',
+    description: 'Open source reliability tools and AI products by Yanpeng Qi.',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Yanpeng Qi — Projects',
-    description: 'AI-powered products built end-to-end across admissions, finance, automation, and retrieval.',
+    description: 'Open source reliability tools and AI products by Yanpeng Qi.',
   },
 }
 
@@ -55,13 +55,13 @@ export default async function ProjectsPage() {
             Projects
           </h1>
           <p className="text-muted-foreground text-lg">
-            AI-powered products built end-to-end.
+            Reliability tools and AI products. The first three are open source.
           </p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-5">
           {projects.map((project, i) => (
-            <div key={project.slug} className={`animate-fade-up delay-${(i + 1) * 100}`}>
+            <div key={project.slug} className={`animate-fade-up delay-${Math.min((i + 1) * 100, 700)}`}>
               <ProjectCard project={project} />
             </div>
           ))}

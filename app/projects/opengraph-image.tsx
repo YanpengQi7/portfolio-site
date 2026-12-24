@@ -10,9 +10,9 @@ export default function ProjectsOpenGraphImage() {
     (
       <OgFrame
         eyebrow="Projects"
-        title="AI-powered products built end-to-end."
-        subtitle="A portfolio of production-minded product work across agents, admissions, finance, automation, and retrieval."
-        accents={['Admitly', 'Agents', 'RAG', 'Bedrock', 'Full Stack']}
+        title="Reliability tools and AI products."
+        subtitle="Diagnosing incidents with sources, and breaking servers and databases on purpose to see what users get."
+        accents={['ai-reliability-copilot', 'inference-outage-lab', 'outage-proof']}
         footerRight="yanpengqi.com/projects"
       />
     ),

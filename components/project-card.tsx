@@ -3,6 +3,21 @@ import { Project } from '@/lib/content'
 
 // Unique gradient + icon per project
 const PROJECT_VISUALS: Record<string, { gradient: string; icon: string; accent: string }> = {
+  'ai-reliability-copilot': {
+    gradient: 'from-blue-500/20 via-indigo-600/10 to-cyan-600/20',
+    icon: '🔎',
+    accent: 'text-blue-400 border-blue-400/30',
+  },
+  'inference-outage-lab': {
+    gradient: 'from-amber-500/20 via-orange-600/10 to-red-600/20',
+    icon: '🧪',
+    accent: 'text-amber-400 border-amber-400/30',
+  },
+  'outage-proof': {
+    gradient: 'from-rose-500/20 via-red-600/10 to-orange-600/20',
+    icon: '🔌',
+    accent: 'text-rose-400 border-rose-400/30',
+  },
   admitly: {
     gradient: 'from-cyan-500/20 via-blue-600/10 to-purple-600/20',
     icon: '🎓',

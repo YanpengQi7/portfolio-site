@@ -34,6 +34,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 const ACCENT_MAP: Record<string, string> = {
+  'ai-reliability-copilot': 'text-blue-400 border-blue-400/30 bg-blue-400/10',
+  'inference-outage-lab': 'text-amber-400 border-amber-400/30 bg-amber-400/10',
+  'outage-proof': 'text-rose-400 border-rose-400/30 bg-rose-400/10',
   admitly: 'text-cyan-400 border-cyan-400/30 bg-cyan-400/10',
   'ai-financial-agent': 'text-green-400 border-green-400/30 bg-green-400/10',
   'auto-apply-extension': 'text-orange-400 border-orange-400/30 bg-orange-400/10',
@@ -109,6 +112,19 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 )}
               >
                 Live Demo
+              </a>
+            )}
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: 'outline' }),
+                  'border-white/10 hover:border-white/30 hover:bg-white/5',
+                )}
+              >
+                Source Code
               </a>
             )}
             <Link

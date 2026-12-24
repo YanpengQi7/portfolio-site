@@ -1,34 +1,56 @@
 ---
 title: AI Reliability Copilot
-subtitle: Incident Response Copilot for SRE Triage
+subtitle: Paste a production alert, get a diagnosis with its evidence
 slug: ai-reliability-copilot
-tech: [Next.js, TypeScript, AI SDK, Prompt Evals, Incident Response, Vercel]
-status: Completed
+tech: [TypeScript, Next.js, AI SDK, Prometheus, Loki, MCP]
+status: In Development
 year: 2026
+order: 1
 featured: true
 demoUrl: https://ai-reliability-copilot.vercel.app/
+repoUrl: https://github.com/YanpengQi7/ai-reliability-copilot
 ---
 
 # AI Reliability Copilot
 
 ## What it is
-An AI incident-response copilot for reliability and SRE workflows. Paste raw incident context from logs, metrics, on-call notes, or alert JSON, and the app returns a structured nine-section response covering summary, severity, root-cause hypotheses, investigation checklist, mitigation, postmortem, and follow-ups.
+Paste a production alert and get a diagnosis in which every factual claim links to its evidence. A read-only agent collects metrics, logs, deploys and runbooks. It returns likely causes, a severity, mitigation steps with rollback, and a postmortem draft. If the citations fail automatic checks, the diagnosis is corrected or withheld.
 
-## Key Features
-- **Structured incident analysis** — converts noisy alert context into a consistent reliability report.
-- **Alert JSON parsing** — supports operational inputs from tools like Datadog, PagerDuty, and Sentry.
-- **Scenario library** — includes sample incidents for DB pool exhaustion, OOM crashloops, and checkout error spikes.
-- **Bilingual output** — supports English and Chinese triage workflows.
-- **Eval surface** — exposes prompt versions and reliability scenarios for comparing output quality.
-- **Production demo controls** — rate-limited demo flow designed for public deployment.
+You can [open a recorded investigation](https://ai-reliability-copilot.vercel.app/investigate?recording=db-connection-pool-exhausted) without an account or an API key. It is a real run on a sample incident.
 
-## Technical Focus
-The product is shaped around high-pressure incident work: keep the input path fast, preserve raw context, and force the model into an operationally useful structure instead of a generic explanation. The output format makes it easier for an on-call engineer to separate known facts, likely hypotheses, immediate mitigations, and post-incident follow-ups.
+## Does it find the cause?
 
-## What I Learned
-- Incident copilots need structure more than verbosity; responders need the next useful action.
-- Prompt evals are easier to reason about when scenarios mirror real alert streams.
-- Bilingual reliability tools need domain-specific phrasing, not just translation.
+### On recorded failures of a real vLLM server
+I tested it on 2026-12-22 with Claude Opus 5.6, on 11 cases with 3 runs each. The metrics it could read mattered most. This is how often the right cause came first when the engine was stuck but the API still answered:
 
-## Tech Stack
-Next.js, TypeScript, Vercel, AI SDK, structured prompting, prompt evals, incident-response workflows
+| Stuck engine | API metrics only | With a check the engine must answer |
+| --- | ---: | ---: |
+| Nothing shown as running | 0 of 3 | 3 of 3 |
+| Requests shown as running | 3 of 3 | 3 of 3 |
+| No traffic | 0 of 3 | 3 of 3 |
+| Stuck for only 35 seconds | 0 of 3 | 3 of 3 |
+
+The last row was 1 of 3 until this test exposed a bug in my code: the agent dropped metrics when a service had no history. The report has the [method, all cases and limits](https://github.com/YanpengQi7/ai-reliability-copilot/blob/main/notes/reports/vllm-fault-eval.md).
+
+### On simulated faults
+On 2026-12-19 I stored ten simulated faults in real Prometheus and Loki servers. Each was run up to three times, with a DeepSeek model:
+
+| Version | Right cause ranked first | Median time | Estimated cost per run |
+| --- | ---: | ---: | ---: |
+| This agent | 24 of 29 | 9.7 s | $0.0082 |
+| One model call with all the evidence | 24 of 30 | 4.0 s | $0.0023 |
+
+**The agent did not beat a single call.** On this small test it was slower and cost more. An agent may help when the evidence is too large for one prompt, but this test does not show that. No run marked a wrong cause as supported. The report has the [method, failures and limits](https://github.com/YanpengQi7/ai-reliability-copilot/blob/main/notes/reports/live-fault-eval.md).
+
+## How it works
+- The model can only pick from the metrics you list and give literal search text. It never writes PromQL or LogQL queries.
+- Each metric is compared with an earlier baseline, and similar log lines are grouped.
+- Known credential patterns are redacted before evidence reaches the model provider.
+- It runs as a web app, a command line tool and an MCP server. With MCP, your own client's model does the analysis.
+
+## Limits
+- The tests use simulated faults and recordings from a small test server, not incidents from production.
+- There are few cases, and repeats of one case are not independent. Small differences mean little.
+- The labels in the vLLM test come from the same model as the diagnosis. No one else has reviewed them.
+- Deploy history has no live source yet.
+- The public demo uses built-in data.

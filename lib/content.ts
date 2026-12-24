@@ -11,7 +11,9 @@ export interface Project {
   status: string
   year: number
   featured: boolean
+  order: number
   demoUrl?: string
+  repoUrl?: string
   contentHtml: string
 }
 
@@ -120,13 +122,16 @@ function markdownToHtml(markdown: string): string {
     })
 }
 
+// Projects with an `order` in their front matter come first. The rest follow, newest first.
+const UNORDERED = 1000
+
 export async function getAllProjects(): Promise<Project[]> {
   const dir = path.join(process.cwd(), 'content', 'projects')
   const files = await readdir(dir)
   const projects = await Promise.all(
     files.filter(f => f.endsWith('.md')).map(f => getProject(f.replace('.md', '')))
   )
-  return (projects.filter(Boolean) as Project[]).sort((a, b) => b.year - a.year)
+  return (projects.filter(Boolean) as Project[]).sort((a, b) => a.order - b.order || b.year - a.year)
 }
 
 export async function getProject(slug: string): Promise<Project | null> {
@@ -143,7 +148,9 @@ export async function getProject(slug: string): Promise<Project | null> {
       status: data.status || 'Completed',
       year: data.year || 2024,
       featured: data.featured || false,
+      order: data.order ?? UNORDERED,
       demoUrl: data.demoUrl,
+      repoUrl: data.repoUrl,
       contentHtml: markdownToHtml(content),
     }
   } catch {
