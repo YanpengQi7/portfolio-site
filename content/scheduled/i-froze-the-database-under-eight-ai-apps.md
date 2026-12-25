@@ -76,7 +76,7 @@ LobeHub had a second problem, and it needs no outage at all. Its pre-release cod
 
 Docker sends the stop signal to the first process in the container. In this image, that is a small launcher script that starts the real server and does not pass the signal on. So every `docker stop` waits for the full limit and ends in a kill. With a 60-second limit, it took 60 seconds. When I made the launcher pass the signal on, it took 0.1 seconds.
 
-I sent [a fix](https://github.com/lobehub/lobehub/pull/25812). It is waiting for review.
+I sent [a pull request](https://github.com/lobehub/lobehub/pull/25812) that does this.
 
 ## The mistake in my test
 
@@ -94,7 +94,7 @@ If a result lands right next to a limit in your own test, find out which one you
 
 I reported the new-api problem with the steps and the exact line. A maintainer confirmed it and [merged a fix](https://github.com/QuantumNous/new-api/pull/8801) a little over five hours later. I ran my test again on the fixed code. It now exits after 35 seconds and logs that some numbers may be missing.
 
-In Dify's worker, one of the causes is in Celery, the job library it uses. Someone else had already found it, and [a fix is open](https://github.com/celery/celery/pull/11304).
+In Dify's worker, one of the causes is in Celery, the job library it uses. Someone else had already found it and written [a pull request](https://github.com/celery/celery/pull/11304).
 
 ## Try it on your own app
 
