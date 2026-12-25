@@ -14,20 +14,17 @@ demoUrl: https://admitly-smoky.vercel.app/
 ## What it is
 An AI-native platform for Chinese students applying to US graduate programs. The application process is information-dense and highly personal — exactly what LLMs excel at, given the right context architecture.
 
-## Key Numbers
+## At a glance
 - **16 task-tagged AI operations** across 4 agent pipelines
-- **12-step autonomous Deep Research agent** for program discovery
-- **5-stage essay coaching pipeline** with LLM-as-judge evaluation
-- **78% pass rate** across 10 SOP prompts in LLM-judge eval framework
-- **92% factual precision** on RAG pipeline with hybrid search
-- **54% reduction** in per-pipeline LLM cost via model routing
+- **Deep Research agent** with a budget of up to 12 steps
+- **5-stage essay coaching pipeline**, plus an LLM judge that scores finished essays
 
 ## AI Architecture
 
 ### RAG Pipeline
-Program data lives in Supabase with pgvector. The retrieval layer uses **hybrid search**: BM25 for keyword precision (critical for named entities like school names and deadlines) + dense vector search for semantic intent + RRF (Reciprocal Rank Fusion) for final re-ranking. Chunking is at the paragraph level per program section — each chunk is independently meaningful so precision stays high.
+Program data lives in Supabase with pgvector. Retrieval runs two searches: a keyword match on the text (for names such as schools and labs) and a vector search for meaning. Reciprocal Rank Fusion (RRF) merges the two rankings.
 
-The insight: pure vector search misses exact matches. If a user types "CMU LTI," the embedding space might rank it 8th. BM25 protects proper nouns; vectors handle fuzzy intent. Hybrid gets you both.
+Vector search alone can miss exact names. A keyword match keeps them in the results.
 
 ### Model Routing
 Every Claude call goes through a central router with a `task_tag` — strings like `"school.match"` or `"essay.critic"`. The router maps tags to models based on three factors: reasoning depth required, expected token count, and budget per query.
@@ -36,19 +33,21 @@ Every Claude call goes through a central router with a `task_tag` — strings li
 - **Sonnet** — evaluation, routing decisions, program matching (reasoning without Opus cost)
 - **Opus** — Deep Research agent, essay critique (quality is the constraint)
 
-This reduced per-pipeline LLM cost by 54% vs. naively using Opus everywhere.
+Every call is logged with its task, model, token counts and cost.
 
 ### Multi-Agent Orchestration
-The Deep Research flow chains 12 steps: web scraping (.edu-whitelisted) → semantic chunking → embedding → hybrid retrieval → gap analysis → advice generation. Agents communicate through Zod-validated JSON payloads — failures are caught at the boundary, not silently propagated. An explicit **LLM-as-judge evaluator** scores every agent output (faithfulness, relevance, consistency, 0–1 scale) before it passes downstream. Below 0.7 triggers a retry.
+The Deep Research agent runs a loop: a planner picks the next action, an executor carries it out, and the loop ends when the planner is done or the step budget is used up. A synthesizer then writes a report with citations. A critic reads the report and can ask for one revision.
+
+The essay coach works step by step with the user: brainstorm, outline, draft, critique, polish. Agents return structured output that is checked with Zod schemas.
 
 ### Prompt Caching
-The program database context is identical across most queries in a session. Caching it with `cache_control: ephemeral` cuts that cost by up to 90%. Structure: static cached preamble → dynamic user-specific section → query. Cache TTL is 5 minutes — optimized for session-level reuse.
+The program database context is identical across most queries in a session. Caching it with `cache_control: ephemeral` makes the repeated part cheaper: cached input tokens cost 90% less to read. Structure: static cached preamble → dynamic user-specific section → query. Cache TTL is 5 minutes — optimized for session-level reuse.
 
 ## What I Learned
-- Hybrid search is non-negotiable when your domain has named entities. Pure vector loses on proper nouns.
-- The evaluator stage is the most important architectural decision in a multi-agent system. Without it, errors compound silently across agent boundaries.
+- When a domain is full of names, add a keyword search. Vector search alone can miss proper nouns.
+- A separate critic step is worth its cost. Without it, an error in one stage goes into the next.
 - Prompt caching requires discipline: the cached block must be byte-identical, so you can't inject per-user data into it. Structure your prompts accordingly.
-- Model routing closes a feedback loop only if you log it: task_tag, model used, token count, eval score, cost per call.
+- Model routing closes a feedback loop only if you log it: task, model, token counts and cost per call.
 
 ## Tech Stack
 Next.js 15, TypeScript, Tailwind, shadcn/ui, Supabase (Postgres + pgvector + Auth + Storage), Anthropic Claude (Opus/Sonnet/Haiku), Vercel AI SDK, Zod, pnpm

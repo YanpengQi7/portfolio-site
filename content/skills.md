@@ -8,7 +8,7 @@ title: Skills
 Java, Python, TypeScript, JavaScript, SQL, HTML/CSS, Shell, C++
 
 ## AI & LLM
-- RAG pipelines with hybrid search (BM25 + pgvector dense vectors + RRF re-ranking)
+- RAG pipelines with hybrid search (keyword search + dense vectors, merged with RRF)
 - Multi-agent orchestration with Claude (Opus/Sonnet/Haiku)
 - Model routing — task-tagged LLM calls mapped to models by reasoning depth, token budget, and cost
 - Prompt engineering: structured outputs via tool-use, tiered templates, grounded generation

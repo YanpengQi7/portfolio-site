@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils'
 const IMPACT_METRICS = [
   { value: '5', label: 'Years building production systems' },
   { value: '1M+', label: 'Users supported at scale' },
-  { value: '54%', label: 'LLM cost reduction' },
-  { value: '92%', label: 'RAG factual precision' },
+  { value: '2', label: 'Pull requests merged in NodeBB and AIBrix' },
+  { value: '4', label: 'Public repos to read' },
 ]
 
 const CORE_STACK = [
@@ -121,9 +121,9 @@ const PROJECTS = [
     period: '2025',
     accent: 'text-cyan-400 border-cyan-400/20 bg-cyan-400/8',
     bullets: [
-      'Orchestrated 16 task-tagged AI operations across four agent pipelines, including a 12-step deep research flow and a five-stage essay coaching system.',
-      'Built a hybrid RAG pipeline with semantic chunking, pgvector search, BM25, and reciprocal rank fusion, reaching 92% factual precision.',
-      'Implemented model routing across Opus, Sonnet, and Haiku to reduce per-pipeline LLM cost by 54%.',
+      'Orchestrated 16 task-tagged AI operations across four agent pipelines, including a deep research agent with a budget of up to 12 steps and a five-stage essay coaching system.',
+      'Built hybrid retrieval that merges keyword matches and pgvector search with reciprocal rank fusion.',
+      'Implemented model routing across Opus, Sonnet, and Haiku, with the cost of every call logged.',
     ],
   },
   {
@@ -132,8 +132,8 @@ const PROJECTS = [
     accent: 'text-green-400 border-green-400/20 bg-green-400/8',
     bullets: [
       'Engineered a multi-tool reasoning agent using Claude function calling to chain five tools across news, filings, pricing, technicals, and sentiment.',
-      'Delivered structured investment signals with cited sources in under three seconds while processing 500+ articles per day.',
-      'Built an embedding-based clustering pipeline and few-shot sentiment classifier that reduced false positives by 45% and reached 79% precision on high-impact events.',
+      'Returned structured investment signals with cited sources.',
+      'Built an embedding-based clustering pipeline and few-shot sentiment classifier.',
     ],
   },
 ]

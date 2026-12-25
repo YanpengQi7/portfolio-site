@@ -20,9 +20,9 @@ A Chrome extension that reads job postings and auto-fills application forms usin
 4. **Injection** — content script fills fields programmatically, user reviews and submits.
 
 ## Key Technical Challenges
-- **Form field detection**: Job boards use wildly different HTML structures. Built a heuristic classifier (label text + input type + aria attributes) that hits ~90% accuracy across Greenhouse, Lever, Workday, LinkedIn.
+- **Form field detection**: Job boards use wildly different HTML structures. Built a heuristic classifier (label text + input type + aria attributes) for Greenhouse, Lever, Workday and LinkedIn.
 - **Context window management**: Some job postings are 3000+ tokens. Used Claude Haiku for the fast "extract key requirements" step, then fed a compressed summary to Sonnet for the fill step.
-- **Latency**: Users expect instant fill. Parallelized per-field API calls, targeting < 3s total for a 10-field form.
+- **Latency**: Users expect instant fill. Parallelized per-field API calls.
 
 ## What I Learned
 - Chrome's Manifest V3 service workers have strict memory limits — had to be careful about caching the user's profile in `chrome.storage.local` vs in-memory.
