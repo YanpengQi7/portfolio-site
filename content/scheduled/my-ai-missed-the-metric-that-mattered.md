@@ -1,7 +1,7 @@
 ---
 title: My AI On-Call Assistant Missed the One Metric That Mattered
 subtitle: I tested it on real failures. The model was fine. My code had thrown the evidence away.
-date: 2027-01-05
+date: 2027-02-09
 readingTime: 5 min read
 tags:
   - AI Engineering
