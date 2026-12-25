@@ -203,8 +203,6 @@ export const metadata = {
   description: 'Experience, projects, education, and technical strengths for Yanpeng Qi.',
 }
 
-const RESUME_PDF_PATH = '/yanpeng-qi-resume.pdf'
-
 export default function CvPage() {
   return (
     <main className="min-h-screen bg-background">
@@ -299,30 +297,6 @@ export default function CvPage() {
                     linkedin.com/in/yanpeng-qi
                   </a>
                 </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap gap-3">
-                <a
-                  href={RESUME_PDF_PATH}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn(
-                    buttonVariants({ size: 'sm' }),
-                    'bg-cyan-500 hover:bg-cyan-400 text-black font-semibold shadow-lg shadow-cyan-500/20',
-                  )}
-                >
-                  Open PDF
-                </a>
-                <a
-                  href={RESUME_PDF_PATH}
-                  download
-                  className={cn(
-                    buttonVariants({ variant: 'outline', size: 'sm' }),
-                    'border-white/10 hover:border-white/30 hover:bg-white/5',
-                  )}
-                >
-                  Download Resume
-                </a>
               </div>
             </section>
 
@@ -492,17 +466,6 @@ export default function CvPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <a
-                    href={RESUME_PDF_PATH}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      buttonVariants({ variant: 'outline', size: 'lg' }),
-                      'border-white/10 hover:border-white/30 hover:bg-white/5',
-                    )}
-                  >
-                    Open Resume PDF
-                  </a>
                   <Link
                     href="/chat"
                     className={cn(

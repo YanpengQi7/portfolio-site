@@ -86,7 +86,6 @@ export default function Footer() {
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <li><Link href="/chat" style={linkStyle}>AI Chat</Link></li>
-              <li><a href="https://yanpengqi.com/yanpeng-qi-resume.pdf" style={linkStyle}>Resume PDF</a></li>
             </ul>
           </div>
           <div>
