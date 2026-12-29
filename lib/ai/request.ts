@@ -2,7 +2,6 @@ import type { ModelMessage, UIMessage } from 'ai'
 
 const MAX_QUESTION_CHARS = 12_000 // the terminal can pipe a whole post into `ask`
 const MAX_HISTORY_MESSAGES = 8
-const MAX_HISTORY_CHARS = 6_000
 
 export type ChatRequest = {
   uiMessages: UIMessage[]
@@ -37,20 +36,9 @@ export function parseChatRequest(body: unknown): ChatRequest | string {
   if (!last || last.message.role !== 'user') return 'Please type a question.'
   if (last.text.length > MAX_QUESTION_CHARS) return 'That question is too long. Please shorten it.'
 
-  // Walk back from the question, so that a long chat keeps its newest turns.
-  const history: typeof turns = []
-  let chars = 0
-  for (const turn of turns.slice(-1 - MAX_HISTORY_MESSAGES, -1).reverse()) {
-    chars += turn.text.length
-    if (chars > MAX_HISTORY_CHARS) break
-    history.unshift(turn)
-  }
-  // Models expect the first message to come from the user.
-  while (history[0]?.message.role === 'assistant') history.shift()
-
   return {
     uiMessages: turns.map(turn => turn.message),
-    modelMessages: [...history, last].map(({ message, text }) => ({
+    modelMessages: turns.slice(-1 - MAX_HISTORY_MESSAGES).map(({ message, text }) => ({
       role: message.role as 'user' | 'assistant',
       content: text,
     })),
@@ -60,4 +48,28 @@ export function parseChatRequest(body: unknown): ChatRequest | string {
         ? conversationId
         : crypto.randomUUID(),
   }
+}
+
+/**
+ * Fits a chat into what a model can take. The question always stays whole. Older
+ * messages are kept from new to old, and the one that no longer fits is
+ * shortened: "the third project" needs the start of a long answer.
+ */
+export function trimHistory(messages: ModelMessage[], maxChars: number): ModelMessage[] {
+  const question = messages.at(-1)
+  if (!question) return []
+
+  const history: ModelMessage[] = []
+  let left = maxChars
+  for (const message of messages.slice(0, -1).reverse()) {
+    if (left <= 0 || typeof message.content !== 'string') break
+    const content = message.content.length > left ? `${message.content.slice(0, left)} […]` : message.content
+    left -= content.length
+    history.unshift({ ...message, content } as ModelMessage)
+  }
+  // Models expect the first message to come from the user.
+  if (history[0]?.role === 'assistant') {
+    history.unshift({ role: 'user', content: '(an earlier question)' })
+  }
+  return [...history, question]
 }

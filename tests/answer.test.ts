@@ -61,6 +61,7 @@ async function run(models: MockLanguageModelV3[], signal?: AbortSignal) {
       label: `Model ${i}`,
       model,
       maxContextChars: 1000,
+      maxHistoryChars: 1000,
       maxOutputTokens: 100,
     })),
     messages: [{ role: 'user', content: 'Hi' }],
