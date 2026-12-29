@@ -36,7 +36,7 @@ function Card({ project }: { project: Project }) {
               borderRadius: 999,
               fontSize: 11,
               background: 'rgba(48,209,88,.12)',
-              color: '#1d8a4e',
+              color: 'var(--live)',
               border: '0.5px solid rgba(48,209,88,.25)',
             }}
           >

@@ -12,6 +12,7 @@
   --ink-2:      #424245;
   --ink-3:      #6e6e73;
   --ink-4:      #86868b;
+  --live:       #18733f;
   --rule:       rgba(0,0,0,0.08);
   --rule-strong:rgba(0,0,0,0.14);
 
@@ -45,6 +46,7 @@
   --ink-2:      #d2d2d7;
   --ink-3:      #a1a1a6;
   --ink-4:      #6e6e73;
+  --live:       #1d8a4e;
   --rule:       rgba(255,255,255,0.10);
   --rule-strong:rgba(255,255,255,0.18);
 
@@ -1018,6 +1020,11 @@ body::before {
 :root[data-theme='light'] .text-green-300,
 :root[data-theme='light'] .text-green-400 {
   color: oklch(0.42 0.10 152) !important;
+}
+
+:root[data-theme='light'] .text-rose-300,
+:root[data-theme='light'] .text-rose-400 {
+  color: oklch(0.42 0.14 15) !important;
 }
 
 :root[data-theme='light'] .text-red-100 {
