@@ -37,9 +37,12 @@ async function* parseSseStream(stream: ReadableStream<Uint8Array<ArrayBuffer>>, 
         if (data === '[DONE]') return
 
         try {
-          const parsed = JSON.parse(data) as { type?: string; delta?: string }
+          const parsed = JSON.parse(data) as { type?: string; delta?: string; errorText?: string }
           if (parsed.type === 'text-delta' && parsed.delta) {
             yield { type: 'line', content: parsed.delta }
+          }
+          if (parsed.type === 'error' && parsed.errorText) {
+            yield { type: 'line', content: `\n${parsed.errorText}` }
           }
         } catch {
           continue

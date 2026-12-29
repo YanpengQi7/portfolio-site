@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { PRIMARY_MODEL_LABEL } from '@/lib/ai/models'
 
 export default function AIChat() {
   return (
@@ -49,8 +50,8 @@ export default function AIChat() {
             letterSpacing: '-0.01em',
           }}
         >
-          It searches my profile, project pages and posts for the words in your
-          question, and answers from what it finds.
+          It reads my profile, project pages and posts, and answers your
+          question from them.
         </p>
 
         <div
@@ -89,7 +90,7 @@ export default function AIChat() {
             />
             <span>chat.tsx</span>
             <span style={{ marginLeft: 'auto', opacity: 0.7 }}>
-              Gemini 2.5 Flash + keyword search
+              {PRIMARY_MODEL_LABEL}
             </span>
           </div>
           {[

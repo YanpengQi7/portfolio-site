@@ -25,7 +25,7 @@ Think of the questions you would ask a personal assistant. What did I decide abo
 
 A knowledge system turns that around. It finds the material, and the model writes an answer from it.
 
-The chat on this site is a small example. It [splits the site's Markdown files into paragraphs, scores them by keyword overlap with the question](https://github.com/YanpengQi7/portfolio-site/blob/main/lib/ai/retrieval.ts), and puts the best matches into the prompt. It uses no embeddings. For a few dozen files about one person, that is a reasonable start. A collection of notes from several years needs more.
+The chat on this site is a small example. It [puts every published page of the site into the prompt](https://github.com/YanpengQi7/portfolio-site/blob/main/lib/ai/retrieval.ts), next to the question. Only a model with a small limit gets a selection, made by keyword. It uses no embeddings. For a few dozen files about one person, that is a reasonable start. A collection of notes from several years does not fit in a prompt, so it needs a real search.
 
 ## A simple architecture
 
