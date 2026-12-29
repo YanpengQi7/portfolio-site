@@ -55,7 +55,7 @@ A server that is down gives you an error. A frozen one gives you nothing: its op
 
 I wrote [flake8-tmo](https://github.com/YanpengQi7/flake8-tmo) to find these calls:
 
-```bash
+```
 uvx flake8-tmo .
 ```
 
