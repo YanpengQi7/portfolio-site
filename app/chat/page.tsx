@@ -6,21 +6,25 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useRef, useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
+import { PRIMARY_MODEL_LABEL } from '@/lib/ai/models'
+import type { ChatMetadata } from '@/lib/ai/answer'
 
 const SUGGESTIONS = [
   { text: "What AI projects has Yanpeng built?", icon: "🤖" },
   { text: "How does the RAG pipeline in Admitly work?", icon: "🔍" },
-  { text: "What has Yanpeng done at Amazon?", icon: "☁️" },
+  { text: "What did Yanpeng work on before Instacart?", icon: "☁️" },
   { text: "Tell me about the AI Financial Agent", icon: "📈" },
   { text: "What makes Yanpeng a strong hire?", icon: "⚡" },
 ]
 
 type TextPart = { type: 'text'; text: string }
 
-type RagChunk = { source: string; kind: string; score: number; snippet: string }
-type AssistantMetadata = {
-  provider?: string
-  rag?: { chunks: RagChunk[]; fallback: boolean; query: string }
+// The server sends sentences for visitors. Anything else is a browser message
+// such as "Failed to fetch".
+function describeError(error: Error): string {
+  return /^(The |Too many|Please |That question)/.test(error.message)
+    ? error.message
+    : 'The chat could not be reached. Please check your connection and try again.'
 }
 
 function getTextFromMessage(parts: unknown): string {
@@ -36,44 +40,21 @@ const KIND_COLORS: Record<string, string> = {
   profile: 'text-cyan-300 border-cyan-400/30 bg-cyan-400/5',
   skills: 'text-green-300 border-green-400/30 bg-green-400/5',
   blog: 'text-amber-300 border-amber-400/30 bg-amber-400/5',
-  other: 'text-slate-300 border-slate-400/30 bg-slate-400/5',
 }
 
-const PROVIDER_INFO: Record<string, {
-  label: string
-  dotClass: string
-  borderClass: string
-  textClass: string
-  isFallback: boolean
-}> = {
-  google: {
-    label: 'Gemini 2.5 Flash',
-    dotClass: 'bg-green-400',
-    borderClass: 'border-cyan-400/30',
-    textClass: 'text-muted-foreground',
-    isFallback: false,
-  },
-  groq: {
-    label: 'Groq Llama 3.3 70B',
-    dotClass: 'bg-amber-400',
-    borderClass: 'border-amber-400/30',
-    textClass: 'text-amber-200',
-    isFallback: true,
-  },
-}
-
-function ModelBadge({ provider }: { provider?: string }) {
-  const info = (provider && PROVIDER_INFO[provider]) || PROVIDER_INFO.google
+function ModelBadge({ meta }: { meta?: ChatMetadata }) {
+  const isFallback = Boolean(meta?.fallback)
   return (
     <div
-      className={`flex items-center gap-2 text-xs ${info.textClass} glass px-3 py-1.5 rounded-full border ${info.borderClass} transition-colors`}
-      title={info.isFallback ? 'Primary provider unavailable — using fallback' : 'Primary model'}
+      className={cn(
+        'flex items-center gap-2 text-xs glass px-3 py-1.5 rounded-full border transition-colors',
+        isFallback ? 'text-amber-200 border-amber-400/30' : 'text-muted-foreground border-cyan-400/30',
+      )}
+      title={isFallback ? 'The first model did not answer, so another one took over' : 'First model'}
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${info.dotClass} animate-pulse`} />
-      <span className="font-medium">{info.label}</span>
-      <span className="opacity-40">·</span>
-      <span>keyword search</span>
-      {info.isFallback && (
+      <span className={cn('w-1.5 h-1.5 rounded-full animate-pulse', isFallback ? 'bg-amber-400' : 'bg-green-400')} />
+      <span className="font-medium">{meta?.model ?? PRIMARY_MODEL_LABEL}</span>
+      {isFallback && (
         <>
           <span className="opacity-40">·</span>
           <span className="text-amber-300 font-medium">fallback</span>
@@ -135,10 +116,8 @@ function ThinkingTrace({
   )
 }
 
-function RagPanel({ rag }: { rag: NonNullable<AssistantMetadata['rag']> }) {
+function PagesPanel({ pages, allPages }: { pages: NonNullable<ChatMetadata['pages']>; allPages?: boolean }) {
   const [open, setOpen] = useState(false)
-  const maxScore = Math.max(1, ...rag.chunks.map(c => c.score))
-  if (!rag.chunks.length) return null
 
   return (
     <div className="mt-2 text-xs">
@@ -146,45 +125,25 @@ function RagPanel({ rag }: { rag: NonNullable<AssistantMetadata['rag']> }) {
         onClick={() => setOpen(o => !o)}
         className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full glass border border-white/10 text-muted-foreground hover:text-white hover:border-cyan-400/30 transition-all"
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-        <span>{rag.chunks.length} passage{rag.chunks.length === 1 ? '' : 's'} given to the model</span>
-        {rag.fallback && <span className="text-amber-300">· no keyword match</span>}
+        <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+        <span>
+          {allPages ? `Read all ${pages.length} pages of this site` : `Read parts of ${pages.length} pages`}
+        </span>
         <svg className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
 
       {open && (
-        <div className="mt-2 space-y-2 animate-fade-up">
-          {rag.chunks.map((c, i) => {
-            const pct = rag.fallback ? 0 : Math.round((c.score / maxScore) * 100)
-            const color = KIND_COLORS[c.kind] ?? KIND_COLORS.other
-            return (
-              <div key={i} className={`rounded-xl border ${color} p-3`}>
-                <div className="flex items-center justify-between mb-1.5 gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono text-[10px] opacity-60">#{i + 1}</span>
-                    <span className="font-mono truncate">{c.source}</span>
-                  </div>
-                  <span className="font-mono text-[10px] opacity-70 flex-shrink-0">
-                    score {c.score}{rag.fallback ? '' : ` · ${pct}%`}
-                  </span>
-                </div>
-                {!rag.fallback && (
-                  <div className="h-0.5 bg-white/5 rounded-full overflow-hidden mb-2">
-                    <div
-                      className="h-full bg-gradient-to-r from-cyan-400 to-purple-400 transition-all duration-500"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                )}
-                <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap line-clamp-4">
-                  {c.snippet}
-                </p>
-              </div>
-            )
-          })}
-        </div>
+        <ul className="mt-2 flex flex-wrap gap-1.5 animate-fade-up">
+          {pages.map(page => (
+            <li key={`${page.kind}-${page.url}`}>
+              <Link href={page.url} className={cn('inline-block rounded-lg border px-2 py-1 hover:brightness-125', KIND_COLORS[page.kind])}>
+                {page.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )
@@ -192,7 +151,7 @@ function RagPanel({ rag }: { rag: NonNullable<AssistantMetadata['rag']> }) {
 
 export default function ChatPage() {
   const [conversationId] = useState(() => `chat_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`)
-  const { messages, sendMessage, status, error, clearError } = useChat({
+  const { messages, sendMessage, regenerate, status, error, clearError } = useChat({
     id: conversationId,
   })
   const [input, setInput] = useState('')
@@ -200,46 +159,31 @@ export default function ChatPage() {
   const inputRef = useRef<HTMLInputElement>(null)
   const isLoading = status === 'submitted' || status === 'streaming'
 
-  // Compute live-model info from the most recent assistant message's metadata.
-  // Falls back to 'google' before the first response arrives.
-  const lastAssistant = [...messages].reverse().find(m => m.role === 'assistant')
-  const lastAssistantMeta = (lastAssistant as { metadata?: AssistantMetadata } | undefined)?.metadata
-  const activeProvider = lastAssistantMeta?.provider
+  const lastAssistant = messages.findLast(m => m.role === 'assistant')
+  const lastMeta = lastAssistant?.metadata as ChatMetadata | undefined
 
-  // Thinking trace: derive current stage from status + whether the in-flight
-  // assistant message has metadata / text yet.
-  const inFlight = isLoading ? lastAssistant : undefined
-  const inFlightMeta = inFlight ? (inFlight as { metadata?: AssistantMetadata }).metadata : undefined
-  const inFlightText = inFlight ? getTextFromMessage(inFlight.parts) : ''
-  const showTrace = isLoading && !inFlightText
-  const traceStages: TraceStage[] = (() => {
-    const hasMeta = Boolean(inFlightMeta?.rag)
-    const chunkCount = inFlightMeta?.rag?.chunks.length ?? 0
-    const provName = inFlightMeta?.provider
-      ? (PROVIDER_INFO[inFlightMeta.provider]?.label ?? inFlightMeta.provider)
-      : 'model'
-    return [
-      {
-        id: 'plan',
-        label: 'Planning query',
-        status: hasMeta ? 'done' : 'active',
-      },
-      {
-        id: 'retrieve',
-        label: hasMeta ? `Found ${chunkCount} passage${chunkCount === 1 ? '' : 's'}` : 'Searching by keyword',
-        status: hasMeta ? 'done' : (status === 'submitted' ? 'pending' : 'active'),
-      },
-      {
-        id: 'synth',
-        label: hasMeta ? `Synthesizing with ${provName}` : 'Synthesizing',
-        status: hasMeta ? 'active' : 'pending',
-      },
-    ]
-  })()
+  // Thinking trace: shown until the first word of the answer arrives.
+  const inFlight = isLoading && messages.at(-1)?.role === 'assistant' ? lastAssistant : undefined
+  const inFlightMeta = inFlight?.metadata as ChatMetadata | undefined
+  const showTrace = isLoading && !getTextFromMessage(inFlight?.parts)
+  const traceStages: TraceStage[] = [
+    {
+      id: 'read',
+      label: inFlightMeta?.pages ? `Read ${inFlightMeta.pages.length} pages` : 'Reading the site',
+      status: inFlightMeta ? 'done' : 'active',
+    },
+    {
+      id: 'answer',
+      label: inFlightMeta?.model
+        ? `${inFlightMeta.fallback ? 'Trying' : 'Asking'} ${inFlightMeta.model}`
+        : 'Writing the answer',
+      status: inFlightMeta ? 'active' : 'pending',
+    },
+  ]
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+  }, [messages, error])
 
   const submit = () => {
     const text = input.trim()
@@ -265,7 +209,7 @@ export default function ChatPage() {
       <nav className="relative z-50 border-b border-white/5 backdrop-blur-md bg-background/60 flex-shrink-0">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="font-bold text-lg shimmer-text">YQ</Link>
-          <ModelBadge provider={activeProvider} />
+          <ModelBadge meta={lastMeta} />
         </div>
       </nav>
 
@@ -279,7 +223,7 @@ export default function ChatPage() {
               <div className="text-4xl mb-4 animate-float inline-block">🤖</div>
               <h1 className="text-2xl font-bold text-white mb-2">Ask me anything</h1>
               <p className="text-muted-foreground text-sm mb-8">
-                It searches Yanpeng&apos;s profile, projects and posts by keyword, and answers from what it finds.
+                It reads Yanpeng&apos;s profile, projects and posts, and answers from them. 也可以用中文提问。
               </p>
               <div className="grid gap-2 max-w-md mx-auto">
                 {SUGGESTIONS.map((s, i) => (
@@ -298,17 +242,11 @@ export default function ChatPage() {
 
           {/* Messages */}
           <div className="space-y-5">
-            {error && (
-              <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-100">
-                {error.message}
-              </div>
-            )}
-
             {messages.map(m => {
               const text = getTextFromMessage(m.parts)
               if (!text && m.role === 'assistant') return null
               const isUser = m.role === 'user'
-              const meta = (m as { metadata?: AssistantMetadata }).metadata
+              const meta = m.metadata as ChatMetadata | undefined
 
               return (
                 <div key={m.id}
@@ -327,7 +265,7 @@ export default function ChatPage() {
                     )}>
                       {isUser ? text : <ReactMarkdown>{text}</ReactMarkdown>}
                     </div>
-                    {!isUser && meta?.rag && <RagPanel rag={meta.rag} />}
+                    {!isUser && meta?.pages && <PagesPanel pages={meta.pages} allPages={meta.allPages} />}
                   </div>
                   {isUser && (
                     <div className="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center flex-shrink-0 mt-0.5 text-sm">
@@ -340,6 +278,18 @@ export default function ChatPage() {
 
             {/* Thinking trace (replaces plain typing dots) */}
             {showTrace && <ThinkingTrace stages={traceStages} />}
+
+            {error && (
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-100">
+                <span className="min-w-0 flex-1">{describeError(error)}</span>
+                <button
+                  onClick={() => regenerate({ body: { conversationId } })}
+                  className="flex-shrink-0 rounded-lg border border-red-300/30 px-3 py-1.5 font-medium hover:bg-red-500/20 transition-colors"
+                >
+                  Try again
+                </button>
+              </div>
+            )}
             <div ref={bottomRef} />
           </div>
         </div>

@@ -20,18 +20,17 @@ cp .env.example .env.local
 ```
 
 - `GOOGLE_GENERATIVE_AI_API_KEY`: primary chat model
-- `GROQ_API_KEY`: optional fallback model
-- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`: optional chat rate limiting and conversation persistence
-- `KV_REST_API_URL` and `KV_REST_API_TOKEN`: optional Vercel KV-compatible Redis variables for conversation persistence
+- `GROQ_API_KEY`: optional last fallback, for when no Gemini model answers
+- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or `KV_REST_API_URL` and `KV_REST_API_TOKEN`: optional Redis for chat rate limiting and saved conversations. Without it, or when it is down, the chat still works and counts requests in memory.
 
 ## Implemented
 
 - App Router portfolio pages
 - MD content-backed project detail pages
-- AI chat over the site's own text. Paragraphs from `content/` are found by keyword scoring (`lib/ai/retrieval.ts`) and sent to the model with the question. There are no embeddings and no vector search.
-- Provider fallback: Gemini -> Groq
-- Optional Upstash rate limiting for `/api/chat`
-- Optional Redis/KV conversation persistence for `/api/chat`
+- AI chat over the site's own text. All published pages in `content/` go to the model with the question (`lib/ai/retrieval.ts`). A model with a small limit gets a selection made by keyword. There are no embeddings.
+- Model fallback (`lib/ai/answer.ts`): when a model fails or stays silent before its first word, the next one in `lib/ai/models.ts` answers
+- Rate limiting for `/api/chat`, shared through Redis when it is configured
+- Optional saved conversations for `/api/chat`
 
 ## Deploy
 

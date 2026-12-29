@@ -1,24 +1,51 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { createGroq } from '@ai-sdk/groq'
-import type { LanguageModel } from 'ai'
+import type { LanguageModel, streamText } from 'ai'
+import { CHAT_MODELS } from '@/lib/ai/models'
 
-export async function createProviderWithFallback(): Promise<{ model: LanguageModel; provider: string }> {
+export type Candidate = {
+  id: string
+  label: string
+  model: LanguageModel
+  /** How much site text fits next to the question. */
+  maxContextChars: number
+  /** Thinking tokens count toward this limit too, so it must leave room for them. */
+  maxOutputTokens: number
+  providerOptions?: Parameters<typeof streamText>[0]['providerOptions']
+}
+
+// The free Gemini tier takes 250,000 input tokens a minute. All published pages
+// together are about 35,000.
+const GEMINI_LIMITS = { maxContextChars: 200_000, maxOutputTokens: 4_000 }
+// The free Groq tier takes 8,000 tokens a minute, question and answer included.
+const GROQ_LIMITS = { maxContextChars: 16_000, maxOutputTokens: 1_500 }
+
+/** Every model that has a key, in the order to try them. */
+export function getCandidates(): Candidate[] {
   const googleKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY
   const groqKey = process.env.GROQ_API_KEY
+  const google = googleKey ? createGoogleGenerativeAI({ apiKey: googleKey }) : null
+  const groq = groqKey ? createGroq({ apiKey: groqKey }) : null
 
-  if (googleKey) {
-    try {
-      const google = createGoogleGenerativeAI({ apiKey: googleKey })
-      return { model: google('gemini-2.5-flash') as LanguageModel, provider: 'google' }
-    } catch {
-      console.warn('[AI] Google provider failed, falling back to Groq')
+  return CHAT_MODELS.flatMap((entry): Candidate[] => {
+    if (entry.provider === 'google') {
+      if (!google) return []
+      return [{
+        ...entry,
+        model: google(entry.id),
+        ...GEMINI_LIMITS,
+        // Gemini 2.5 does not know thinking levels.
+        providerOptions: entry.id.startsWith('gemini-2')
+          ? undefined
+          : { google: { thinkingConfig: { thinkingLevel: 'low' } } },
+      }]
     }
-  }
-
-  if (groqKey) {
-    const groq = createGroq({ apiKey: groqKey })
-    return { model: groq('llama-3.3-70b-versatile') as LanguageModel, provider: 'groq' }
-  }
-
-  throw new Error('No AI provider configured. Set GOOGLE_GENERATIVE_AI_API_KEY or GROQ_API_KEY.')
+    if (!groq) return []
+    return [{
+      ...entry,
+      model: groq(entry.id),
+      ...GROQ_LIMITS,
+      providerOptions: { groq: { reasoningEffort: 'low' } },
+    }]
+  })
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import TerminalTrigger from '@/components/terminal-trigger'
 import { useKeyboardShortcut } from '@/lib/hooks/use-keyboard-shortcut'
+import { PRIMARY_MODEL_LABEL } from '@/lib/ai/models'
 import { applyTheme } from '@/lib/theme-client'
 import { executeCommand } from '@/lib/terminal/run'
 
@@ -18,8 +19,8 @@ const BOOT_LINES = [
   '╚══════════════════════════════════╝',
   '',
   '[✓] Mounting /content',
-  '[✓] Loading keyword search',
-  '[✓] Connecting to Gemini 2.5 Flash',
+  '[✓] Reading profile, projects and posts',
+  `[✓] Connecting to ${PRIMARY_MODEL_LABEL}`,
   '[✓] Ready.',
   '',
   'Type `help` to see available commands.',
