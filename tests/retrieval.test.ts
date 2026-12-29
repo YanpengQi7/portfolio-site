@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { buildContext, loadPages } from '@/lib/ai/retrieval'
+import { buildContext, labelJobs, loadPages } from '@/lib/ai/retrieval'
 import type { Page } from '@/lib/ai/retrieval'
 
 // Questions and the page that answers each one.
@@ -31,6 +31,24 @@ describe('loadPages', () => {
     const published = (await Promise.all(['blog', 'projects'].map(dir => readdir(`content/${dir}`)))).flat()
     expect(pages).toHaveLength(published.filter(file => file.endsWith('.md')).length + 2)
     expect(pages.filter(page => page.source.includes('scheduled'))).toEqual([])
+  })
+})
+
+describe('labelJobs', () => {
+  it('names the job on each line of the work history, and nowhere else', () => {
+    const profile = '## Work\n### SRE — A (2026) | Seattle\n- one\n### SDE — B (2021 – 2026)\n**Team**\n- two\n## Contact\n- Email'
+    expect(labelJobs(profile).split('\n').filter(line => line.startsWith('- '))).toEqual([
+      '- (SRE — A (2026)) one',
+      '- (SDE — B (2021 – 2026)) two',
+      '- Email',
+    ])
+  })
+
+  it('does not put the earlier work under the current job', () => {
+    const profile = pages.find(page => page.kind === 'profile')!.body
+    const assistant = profile.split('\n').find(line => line.includes('internal AI knowledge assistant'))
+    expect(assistant).toContain('2021')
+    expect(assistant).not.toContain('Instacart')
   })
 })
 
