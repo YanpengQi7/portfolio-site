@@ -829,7 +829,8 @@ body::before {
               inset 0 0 10px oklch(0.57 0.12 248 / 0.06);
 }
 
-/* Prose custom styles for project detail */
+/* Prose custom styles for posts and project detail */
+.prose-custom { color: oklch(0.8 0 0); }
 .prose-custom h1 { font-size: 1.75rem; font-weight: 700; color: white; margin-top: 2.5rem; margin-bottom: 0.75rem; }
 .prose-custom h2 { font-size: 1.35rem; font-weight: 600; color: white; margin-top: 2rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid oklch(1 0 0 / 8%); }
 .prose-custom h3 { font-size: 1.1rem; font-weight: 600; color: oklch(0.85 0 0); margin-top: 1.5rem; margin-bottom: 0.4rem; }
@@ -883,6 +884,26 @@ body::before {
 :root[data-theme='light'] .chat-markdown h2,
 :root[data-theme='light'] .chat-markdown h3 {
   color: var(--foreground);
+}
+
+:root[data-theme='light'] .prose-custom {
+  color: var(--foreground);
+}
+
+:root[data-theme='light'] .prose-custom em,
+:root[data-theme='light'] .prose-custom .code-language,
+:root[data-theme='light'] .chat-markdown em {
+  color: oklch(0.40 0.08 245);
+}
+
+/* Labels in the figures of posts carry their own colors, chosen for a dark page. */
+:root[data-theme='light'] .prose-custom svg text {
+  fill: var(--foreground);
+}
+
+:root[data-theme='light'] .prose-custom svg text[fill='#94a3b8'],
+:root[data-theme='light'] .prose-custom svg text[fill='#64748b'] {
+  fill: var(--muted-foreground);
 }
 
 :root[data-theme='light'] .prose-custom h2 {
@@ -967,6 +988,74 @@ body::before {
 
 :root[data-theme='light'] .text-cyan-400 {
   color: oklch(0.40 0.11 230) !important;
+}
+
+:root[data-theme='light'] .text-blue-300,
+:root[data-theme='light'] .text-blue-400 {
+  color: oklch(0.42 0.13 258) !important;
+}
+
+:root[data-theme='light'] .text-amber-200,
+:root[data-theme='light'] .text-amber-300,
+:root[data-theme='light'] .text-amber-400 {
+  color: oklch(0.44 0.09 75) !important;
+}
+
+:root[data-theme='light'] .text-orange-400 {
+  color: oklch(0.45 0.12 50) !important;
+}
+
+:root[data-theme='light'] .text-violet-300,
+:root[data-theme='light'] .text-violet-400 {
+  color: oklch(0.42 0.15 290) !important;
+}
+
+:root[data-theme='light'] .text-purple-300,
+:root[data-theme='light'] .text-purple-400 {
+  color: oklch(0.42 0.15 308) !important;
+}
+
+:root[data-theme='light'] .text-green-300,
+:root[data-theme='light'] .text-green-400 {
+  color: oklch(0.42 0.10 152) !important;
+}
+
+:root[data-theme='light'] .text-red-100 {
+  color: oklch(0.42 0.15 25) !important;
+}
+
+:root[data-theme='light'] .text-slate-400 {
+  color: oklch(0.42 0.02 255) !important;
+}
+
+:root[data-theme='light'] .text-muted-foreground\/60 {
+  color: var(--muted-foreground);
+}
+
+/* The hover colors are white and light cyan, which vanish on a light page. */
+@media (hover: hover) {
+  :root[data-theme='light'] .hover\:text-white:hover {
+    color: var(--foreground);
+  }
+
+  :root[data-theme='light'] :is(.hover\:text-cyan-200, .hover\:text-cyan-300):hover,
+  :root[data-theme='light'] .group:hover :is(.group-hover\:text-cyan-300, .group-hover\:text-cyan-400) {
+    color: oklch(0.40 0.11 230) !important;
+  }
+}
+
+/* The terminal is black in both themes, so its text stays light. */
+:root[data-theme='light'] .terminal-panel {
+  --muted-foreground: oklch(0.62 0 0);
+}
+
+:root[data-theme='light'] .terminal-panel,
+:root[data-theme='light'] .terminal-panel .text-green-300 {
+  color: var(--color-green-300) !important;
+}
+
+:root[data-theme='light'] .terminal-panel .text-cyan-300 {
+  color: var(--color-cyan-300) !important;
 }
 
 .visual-card {

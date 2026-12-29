@@ -177,7 +177,7 @@ export default function CommandPalette() {
       {open && (
         <div className="fixed inset-0 z-[120] bg-black/50 backdrop-blur-md" onClick={() => setOpen(false)}>
           <div
-            className="mx-auto mt-[8vh] h-[76vh] w-[min(860px,92vw)] rounded-2xl border border-white/10 bg-black/90 p-4 text-green-300 shadow-2xl shadow-black/50"
+            className="terminal-panel mx-auto mt-[8vh] h-[76vh] w-[min(860px,92vw)] rounded-2xl border border-white/10 bg-black/90 p-4 text-green-300 shadow-2xl shadow-black/50"
             onClick={event => event.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between gap-3 border-b border-white/10 pb-3">

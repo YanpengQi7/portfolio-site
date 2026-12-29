@@ -155,7 +155,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         {/* Content */}
         <div
           className="animate-fade-up delay-200 prose-custom"
-          style={{ color: 'oklch(0.80 0 0)' }}
           dangerouslySetInnerHTML={{ __html: project.contentHtml }}
         />
       </div>

@@ -92,7 +92,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
           <div
             className="prose-custom"
-            style={{ color: 'oklch(0.8 0 0)' }}
             dangerouslySetInnerHTML={{ __html: post.contentHtml }}
           />
         </article>
