@@ -8,6 +8,7 @@ import { useRef, useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { PRIMARY_MODEL_LABEL } from '@/lib/ai/models'
 import type { ChatMetadata } from '@/lib/ai/answer'
+import { resolveLink } from '@/lib/ai/links'
 
 const SUGGESTIONS = [
   { text: "What AI projects has Yanpeng built?", icon: "🤖" },
@@ -113,6 +114,24 @@ function ThinkingTrace({
         </ul>
       </div>
     </div>
+  )
+}
+
+function Answer({ text, pages }: { text: string; pages: NonNullable<ChatMetadata['pages']> }) {
+  return (
+    <ReactMarkdown
+      components={{
+        a: ({ href, children }) => {
+          const link = resolveLink(href, String(children), pages)
+          if (!link) return <>{children}</>
+          return link.external
+            ? <a href={link.href} target="_blank" rel="noreferrer">{children}</a>
+            : <Link href={link.href}>{link.text === String(children) ? children : link.text}</Link>
+        },
+      }}
+    >
+      {text}
+    </ReactMarkdown>
   )
 }
 
@@ -263,7 +282,7 @@ export default function ChatPage() {
                         ? 'bg-cyan-500 text-black font-medium rounded-br-sm'
                         : 'glass border border-white/5 text-foreground rounded-bl-sm chat-markdown'
                     )}>
-                      {isUser ? text : <ReactMarkdown>{text}</ReactMarkdown>}
+                      {isUser ? text : <Answer text={text} pages={meta?.pages ?? []} />}
                     </div>
                     {!isUser && meta?.pages && <PagesPanel pages={meta.pages} allPages={meta.allPages} />}
                   </div>
