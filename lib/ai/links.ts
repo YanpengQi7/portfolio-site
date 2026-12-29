@@ -24,3 +24,19 @@ export function resolveLink(
   const title = page.url === '/cv' ? 'CV' : page.title
   return { href: page.url, text: showsAddress ? title : text, external: false }
 }
+
+/**
+ * Models sometimes name a page in square brackets without a link, such as
+ * [outage-proof] or [blog/a, blog/b]. This turns those into Markdown links.
+ * Brackets that do not name pages of this site stay as they are.
+ */
+export function linkCitations(text: string, pages: Pick<ContextPage, 'title' | 'url'>[]): string {
+  return text.replace(/\[([^[\]]+)\](?![([:])/g, (whole, inner: string) => {
+    const links = inner.split(/[,，、]\s*/).map(part => {
+      const address = part.trim().split(/\s+/).at(-1) ?? ''
+      return address && resolveLink(address.startsWith('/') ? address : `/${address}`, address, pages)
+    })
+    if (!links.every(link => link)) return whole
+    return links.map(link => link && `[${link.text}](${link.href})`).join(', ')
+  })
+}

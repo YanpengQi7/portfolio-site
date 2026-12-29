@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { resolveLink } from '@/lib/ai/links'
+import { linkCitations, resolveLink } from '@/lib/ai/links'
 
 const pages = [
   { title: 'Profile', url: '/cv' },
@@ -32,4 +32,18 @@ it('drops a link to a page that does not exist', () => {
 
 it('keeps links to other sites', () => {
   expect(resolve('https://github.com/a/b', 'a/b')).toEqual(['https://github.com/a/b', 'a/b'])
+})
+
+it('turns page names in brackets into links', () => {
+  expect(linkCitations('See [cv].', pages)).toBe('See [CV](/cv).')
+  expect(linkCitations('[outage-proof, blog/the-outage-nobody-noticed]', pages)).toBe(
+    '[outage-proof](/projects/outage-proof), [The Outage Nobody Noticed](/blog/the-outage-nobody-noticed)',
+  )
+  expect(linkCitations('[outage-proof /projects/outage-proof]', pages)).toBe('[outage-proof](/projects/outage-proof)')
+})
+
+it('leaves other brackets and real links alone', () => {
+  for (const text of ['an array [1, 2]', '[the tool](/projects/outage-proof)', '[outage-proof, something else]']) {
+    expect(linkCitations(text, pages)).toBe(text)
+  }
 })
