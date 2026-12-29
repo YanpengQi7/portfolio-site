@@ -676,6 +676,9 @@ body::before {
 /* Glow card */
 .glow-card {
   position: relative;
+  /* ::after is taller than the card and skewed, so on a long post it would widen the page. */
+  overflow: hidden;
+  overflow: clip;
   background: oklch(0.11 0 0);
   border: 1px solid oklch(1 0 0 / 8%);
   isolation: isolate;
