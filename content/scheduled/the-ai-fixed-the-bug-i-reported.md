@@ -125,4 +125,4 @@ I reported what I found. This is how things stood that day; the links show what 
 - **oauth2-proxy:** [issue #3652](https://github.com/oauth2-proxy/oauth2-proxy/issues/3652), the login service failure. Someone else already had [a fix](https://github.com/oauth2-proxy/oauth2-proxy/pull/3633) open for the Redis failure. I have not tested it.
 - **Directus:** no report. In 2021 the maintainers [chose not to force a Redis timeout](https://github.com/directus/directus/pull/10773), because you can set `CACHE_REDIS_COMMAND_TIMEOUT` yourself. I have not tested that setting.
 
-The bug reports, fixes, summaries and test results are here: [outage-proof/studies/fix-scope](https://github.com/YanpengQi7/outage-proof/tree/main/studies/fix-scope).
+The bug reports, fixes, summaries and test results are here: [fix-scope-study](https://github.com/YanpengQi7/fix-scope-study).
