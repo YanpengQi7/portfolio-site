@@ -57,7 +57,7 @@ export async function answerWithFallback({
   prepare,
   writer,
   signal,
-  firstTextMs = 8_000,
+  firstTextMs = 10_000,
   stallMs = 10_000,
 }: Options): Promise<AnswerResult> {
   writer.write({ type: 'start' })

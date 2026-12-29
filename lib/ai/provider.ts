@@ -20,6 +20,14 @@ const GEMINI_LIMITS = { maxContextChars: 200_000, maxOutputTokens: 4_000 }
 // The free Groq tier takes 8,000 tokens a minute, question and answer included.
 const GROQ_LIMITS = { maxContextChars: 16_000, maxOutputTokens: 1_500 }
 
+// Visitors wait for the first word, so the models think as little as they allow.
+// With 'low', Flash-Lite could take more than 8 seconds to start. Gemini 2.5 has
+// no thinking levels.
+const THINKING: Partial<Record<string, 'minimal' | 'low'>> = {
+  'gemini-3.5-flash-lite': 'minimal',
+  'gemini-3.8-flash': 'low',
+}
+
 /** Every model that has a key, in the order to try them. */
 export function getCandidates(): Candidate[] {
   const googleKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY
@@ -30,14 +38,12 @@ export function getCandidates(): Candidate[] {
   return CHAT_MODELS.flatMap((entry): Candidate[] => {
     if (entry.provider === 'google') {
       if (!google) return []
+      const thinkingLevel = THINKING[entry.id]
       return [{
         ...entry,
         model: google(entry.id),
         ...GEMINI_LIMITS,
-        // Gemini 2.5 does not know thinking levels.
-        providerOptions: entry.id.startsWith('gemini-2')
-          ? undefined
-          : { google: { thinkingConfig: { thinkingLevel: 'low' } } },
+        providerOptions: thinkingLevel && { google: { thinkingConfig: { thinkingLevel } } },
       }]
     }
     if (!groq) return []
