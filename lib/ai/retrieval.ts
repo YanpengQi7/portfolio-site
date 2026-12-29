@@ -212,6 +212,22 @@ async function readPages(): Promise<Page[]> {
   }))
 }
 
+/**
+ * Repeats the job on every line of the work history. The model once moved a line
+ * from the earlier job to the current one, because the heading was far above it.
+ */
+export function labelJobs(profile: string): string {
+  let job = ''
+  return profile
+    .split('\n')
+    .map(line => {
+      if (/^#{1,2} /.test(line)) job = ''
+      if (line.startsWith('### ')) job = line.slice(4).split('|')[0].trim()
+      return job && line.startsWith('- ') ? `- (${job}) ${line.slice(2)}` : line
+    })
+    .join('\n')
+}
+
 async function readFolder(folder: 'projects' | 'blog') {
   const files = await readdir(path.join(/*turbopackIgnore: true*/ CONTENT_ROOT, folder))
   return Promise.all(
@@ -244,7 +260,7 @@ async function readPage(source: string, kind: PageKind): Promise<Page & { order:
     title: data.title ?? slug,
     subtitle: data.subtitle ?? '',
     url: kind === 'project' ? `/projects/${slug}` : kind === 'blog' ? `/blog/${slug}` : '/cv',
-    body: [facts.join('\n'), content.trim()].filter(Boolean).join('\n\n'),
+    body: [facts.join('\n'), kind === 'profile' ? labelJobs(content.trim()) : content.trim()].filter(Boolean).join('\n\n'),
     order: data.order ?? 1000,
     date,
   }
