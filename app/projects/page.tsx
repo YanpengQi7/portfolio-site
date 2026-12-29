@@ -55,7 +55,7 @@ export default async function ProjectsPage() {
             Projects
           </h1>
           <p className="text-muted-foreground text-lg">
-            Reliability tools and AI products. The first three are open source.
+            Reliability tools and AI products. The first five are open source.
           </p>
         </div>
 

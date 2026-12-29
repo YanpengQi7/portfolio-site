@@ -28,7 +28,7 @@ I tested five open source apps that use a database. Two of them crashed. I repro
 
 | Project | Outage | Result | Report |
 | --- | --- | --- | --- |
-| NodeBB 4.17.1 | PostgreSQL goes away | The process exits, and a second bug keeps it from restarting | [Issue](https://github.com/NodeBB/NodeBB/issues/15277), fixed in [my pull request](https://github.com/NodeBB/NodeBB/pull/15278), merged |
+| NodeBB 4.17.1 | PostgreSQL goes away | The process exits, and a second bug keeps it from restarting | [Issue](https://github.com/NodeBB/NodeBB/issues/15277), fixed in [my pull request](https://github.com/NodeBB/NodeBB/pull/15278), released in 4.17.2 |
 | Directus 12.7.0 | Redis goes away | The process exits about 11 seconds later | [Issue](https://github.com/directus/directus/issues/28634), open |
 
 The other three kept running, but left requests waiting for more than 15 seconds when a service stopped answering. [This post](/blog/i-took-the-database-away-from-five-open-source-apps) tells the full story.

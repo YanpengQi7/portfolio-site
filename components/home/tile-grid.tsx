@@ -456,7 +456,7 @@ export default function TileGrid({ recentPosts }: { recentPosts: { slug: string;
             <div style={eyebrow}>Open source</div>
             <h3 style={tileTitle}>Repos.</h3>
             <p style={tileSub}>
-              A copilot for incidents, two outage tools and a memory server for Claude Code.
+              A copilot for incidents, tools for outages, shutdowns and missing timeouts, and a memory server for Claude Code.
             </p>
             <Link href="/repositories" style={{ ...cta, marginTop: 'auto' }}>
               See the repos →

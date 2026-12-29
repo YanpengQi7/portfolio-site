@@ -2,6 +2,7 @@
 title: "I Took the Database Away From Five Open Source Apps"
 subtitle: Two of them crashed, and neither came back on its own.
 date: 2026-12-22
+updated: 2026-12-28
 readingTime: 4 min read
 tags:
   - SRE
@@ -49,7 +50,7 @@ So it didn't restart after a crash, which is the one time you really need it.
 
 I [reported both](https://github.com/NodeBB/NodeBB/issues/15277), and a maintainer asked me to send a PR. While testing it, I found I had missed something: there was a second connection pool with the same problem. My first fix was not enough.
 
-The [PR](https://github.com/NodeBB/NodeBB/pull/15278) fixes all of it. It's merged now, and planned for NodeBB 4.17.2.
+The [PR](https://github.com/NodeBB/NodeBB/pull/15278) fixes all of it. It's merged now, and was released in NodeBB 4.17.2.
 
 ## Directus: the log message that crashed the app
 

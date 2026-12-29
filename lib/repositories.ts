@@ -37,6 +37,24 @@ export const PUBLIC_REPOS: PublicRepo[] = [
     notes: ['npx outage-proof', 'No dependencies', 'No code changes'],
   },
   {
+    name: 'bowout',
+    description:
+      'Shuts down a Node.js service step by step, on time, and says which step got stuck. Tested against real Postgres and Redis while they are frozen.',
+    language: 'JavaScript',
+    url: 'https://github.com/YanpengQi7/bowout',
+    accent: 'text-violet-300 border-violet-400/20 bg-violet-400/8',
+    notes: ['npm install bowout', 'No dependencies', 'Types included'],
+  },
+  {
+    name: 'flake8-tmo',
+    description:
+      'Finds Python database, Redis and network clients that were created without a timeout and can wait forever.',
+    language: 'Python',
+    url: 'https://github.com/YanpengQi7/flake8-tmo',
+    accent: 'text-cyan-300 border-cyan-400/20 bg-cyan-400/8',
+    notes: ['uvx flake8-tmo .', 'flake8 and pre-commit', 'Measured defaults'],
+  },
+  {
     name: 'mcp-recall',
     description:
       'Local memory for Claude Code over MCP. It keeps notes in a SQLite database on your machine and finds them again by meaning and by keyword.',

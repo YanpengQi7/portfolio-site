@@ -35,6 +35,23 @@ Led engineering across multiple high-impact initiatives on a 1M+ user product at
 - Integrated an AI code review assistant into CI/CD using AWS Lambda and a managed cloud LLM platform. Designed tiered prompt templates (critical vs. suggestions) — reduced manual review cycles by 25%.
 - Deployed an async job orchestration system for large-scale metadata sync with custom CloudWatch alerting to detect authentication anomalies proactively.
 
+## Open Source Contributions
+Status as of December 28, 2026.
+
+Merged pull requests:
+- NodeBB: restart after a crash and survive a PostgreSQL restart (released in 4.17.2). github.com/NodeBB/NodeBB/pull/15278
+- AIBrix: document a readiness probe that notices a stuck vLLM engine. github.com/vllm-project/aibrix/pull/3990
+- RealtimeSTT: two fixes, so that cancelling a transcription cannot wait forever, and the worker process stops when the recorder is gone. github.com/KoljaB/RealtimeSTT/pull/361 and github.com/KoljaB/RealtimeSTT/pull/360
+- IMAPClient: keep incomplete lines between idle checks. github.com/mjs/imapclient/pull/692
+- LobeHub: run a scheduled task whose time is skipped when the clocks go forward. github.com/lobehub/lobehub/pull/25910
+
+Open pull requests, waiting for review:
+- Apache Airflow: add a timeout setting to the FTP hooks. github.com/apache/airflow/pull/80116
+- LiteLLM: keep the last working deployment in use when the others are down. github.com/BerriAI/litellm/pull/61165
+- llm-d: document a readiness probe that notices a stuck vLLM engine. github.com/llm-d/llm-d/pull/3389
+
+Own projects: ai-reliability-copilot, inference-outage-lab, outage-proof, bowout, flake8-tmo, mcp-recall.
+
 ## Contact
 - Email: qyanpeng1995@gmail.com
 - Location: Greater Seattle Area

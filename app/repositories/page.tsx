@@ -45,7 +45,7 @@ export default function RepositoriesPage() {
           </div>
           <h1 className="text-5xl font-bold text-white mb-4 tracking-tight">Selected code.</h1>
           <p className="max-w-3xl text-lg text-muted-foreground leading-8">
-            Tools for incident response, outage tests and memory for coding agents.
+            Tools for incident response, outage tests, clean shutdowns and missing timeouts, and memory for coding agents.
           </p>
         </div>
 

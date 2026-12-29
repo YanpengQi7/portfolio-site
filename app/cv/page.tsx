@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { PUBLIC_REPOS } from '@/lib/repositories'
 
 const IMPACT_METRICS = [
   { value: '5', label: 'Years building production systems' },
   { value: '1M+', label: 'Users supported at scale' },
-  { value: '2', label: 'Pull requests merged in NodeBB and AIBrix' },
-  { value: '4', label: 'Public repos to read' },
+  { value: '6', label: 'Pull requests merged in five projects, including NodeBB and AIBrix' },
+  { value: String(PUBLIC_REPOS.length), label: 'Public repos to read' },
 ]
 
 const CORE_STACK = [
@@ -102,7 +103,29 @@ const PROJECTS = [
     accent: 'text-rose-400 border-rose-400/20 bg-rose-400/8',
     bullets: [
       'Built a command line tool that starts a copy of a Node.js app, breaks each service it connects to, and shows what goes down with it.',
-      'Found crashes in NodeBB and Directus with it. The NodeBB fix is merged.',
+      'Found crashes in NodeBB and Directus with it. My NodeBB fix was released in version 4.17.2.',
+    ],
+  },
+  {
+    title: 'bowout',
+    period: '2026',
+    url: 'https://github.com/YanpengQi7/bowout',
+    linkLabel: 'Source code',
+    accent: 'text-violet-400 border-violet-400/20 bg-violet-400/8',
+    bullets: [
+      'Built an npm package that shuts down a Node.js service step by step, on time, and says which step got stuck.',
+      'Tested it against real Postgres and Redis while they are frozen.',
+    ],
+  },
+  {
+    title: 'flake8-tmo',
+    period: '2026',
+    url: 'https://github.com/YanpengQi7/flake8-tmo',
+    linkLabel: 'Source code',
+    accent: 'text-cyan-400 border-cyan-400/20 bg-cyan-400/8',
+    bullets: [
+      'Built a Python checker that finds database, Redis and network clients created without a timeout. It runs as a command, a flake8 plugin, a pre-commit hook or a GitHub Action.',
+      'It reported six calls in Apache Airflow. All six were still blocked after 10 minutes against a server that stops responding. A pull request for the FTP part is in review.',
     ],
   },
   {

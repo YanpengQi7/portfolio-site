@@ -22,7 +22,7 @@ const RESULTS = [
     project: 'outage-proof',
     value: '2 of 5',
     label: 'open source apps crashed when their database or cache went away',
-    note: 'My fix for NodeBB is merged. The Directus issue is still open.',
+    note: 'My fix for NodeBB was released in 4.17.2. The Directus issue is still open.',
     href: '/blog/i-took-the-database-away-from-five-open-source-apps',
     link: 'Read the post',
   },

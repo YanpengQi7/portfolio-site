@@ -18,6 +18,16 @@ const PROJECT_VISUALS: Record<string, { gradient: string; icon: string; accent: 
     icon: '🔌',
     accent: 'text-rose-400 border-rose-400/30',
   },
+  bowout: {
+    gradient: 'from-violet-500/20 via-purple-600/10 to-indigo-600/20',
+    icon: '🚪',
+    accent: 'text-violet-400 border-violet-400/30',
+  },
+  'flake8-tmo': {
+    gradient: 'from-cyan-500/20 via-teal-600/10 to-blue-600/20',
+    icon: '⏱️',
+    accent: 'text-cyan-400 border-cyan-400/30',
+  },
   admitly: {
     gradient: 'from-cyan-500/20 via-blue-600/10 to-purple-600/20',
     icon: '🎓',
