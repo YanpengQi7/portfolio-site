@@ -8,7 +8,7 @@ import { useRef, useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { PRIMARY_MODEL_LABEL } from '@/lib/ai/models'
 import type { ChatMetadata } from '@/lib/ai/answer'
-import { resolveLink } from '@/lib/ai/links'
+import { linkCitations, resolveLink } from '@/lib/ai/links'
 
 const SUGGESTIONS = [
   { text: "What AI projects has Yanpeng built?", icon: "🤖" },
@@ -130,7 +130,7 @@ function Answer({ text, pages }: { text: string; pages: NonNullable<ChatMetadata
         },
       }}
     >
-      {text}
+      {linkCitations(text, pages)}
     </ReactMarkdown>
   )
 }
