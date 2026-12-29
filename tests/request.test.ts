@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { parseChatRequest } from '@/lib/ai/request'
+import { parseChatRequest, trimHistory } from '@/lib/ai/request'
 
 const msg = (role: string, text: string) => ({ id: text.slice(0, 5), role, parts: [{ type: 'text', text }] })
 const parse = (messages: unknown, conversationId?: unknown) => {
@@ -24,12 +24,24 @@ it('drops system messages sent by the browser', () => {
   ])
 })
 
-it('keeps the newest part of a long chat and starts it with the visitor', () => {
-  const chat = Array.from({ length: 30 }, (_, i) => msg(i % 2 ? 'assistant' : 'user', `turn ${i} ${'x'.repeat(900)}`))
+it('keeps a long answer whole when there is room, so that a follow-up can refer to it', () => {
+  const { modelMessages } = parse([msg('user', 'All projects?'), msg('assistant', 'x'.repeat(9_000)), msg('user', 'The third?')])
+  expect(trimHistory(modelMessages, 40_000)).toEqual(modelMessages)
+})
+
+it('shortens an old message that does not fit, and keeps its start', () => {
+  const { modelMessages } = parse([msg('user', 'All projects?'), msg('assistant', `1. first ${'x'.repeat(9_000)}`), msg('user', 'The first?')])
+  const trimmed = trimHistory(modelMessages, 4_000)
+  expect(trimmed.map(m => m.role)).toEqual(['user', 'assistant', 'user'])
+  expect(trimmed[1].content).toMatch(/^1\. first/)
+  expect(JSON.stringify(trimmed).length).toBeLessThan(4_300)
+})
+
+it('drops the oldest part of a long chat', () => {
+  const chat = Array.from({ length: 30 }, (_, i) => msg(i % 2 ? 'assistant' : 'user', `turn ${i}`))
   const { modelMessages } = parse([...chat, msg('user', 'Last question')])
-  expect(modelMessages[0].role).toBe('user')
+  expect(modelMessages).toHaveLength(9)
   expect(modelMessages.at(-1)?.content).toBe('Last question')
-  expect(JSON.stringify(modelMessages).length).toBeLessThan(8_000)
 })
 
 it('replaces a conversation id that is not a plain id', () => {

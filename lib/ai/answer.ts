@@ -1,6 +1,7 @@
 import { APICallError, streamText } from 'ai'
 import type { ModelMessage, UIMessageStreamWriter } from 'ai'
 import type { Candidate } from '@/lib/ai/provider'
+import { trimHistory } from '@/lib/ai/request'
 import type { ContextPage } from '@/lib/ai/retrieval'
 
 export type ChatMetadata = {
@@ -79,7 +80,7 @@ export async function answerWithFallback({
       const { fullStream } = streamText({
         model: candidate.model,
         system,
-        messages,
+        messages: trimHistory(messages, candidate.maxHistoryChars),
         maxOutputTokens: candidate.maxOutputTokens,
         providerOptions: candidate.providerOptions,
         maxRetries: 0, // the next model is the retry

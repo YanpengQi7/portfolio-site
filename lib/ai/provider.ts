@@ -9,6 +9,8 @@ export type Candidate = {
   model: LanguageModel
   /** How much site text fits next to the question. */
   maxContextChars: number
+  /** How much of the earlier chat fits. */
+  maxHistoryChars: number
   /** Thinking tokens count toward this limit too, so it must leave room for them. */
   maxOutputTokens: number
   providerOptions?: Parameters<typeof streamText>[0]['providerOptions']
@@ -16,9 +18,9 @@ export type Candidate = {
 
 // The free Gemini tier takes 250,000 input tokens a minute. All published pages
 // together are about 35,000.
-const GEMINI_LIMITS = { maxContextChars: 200_000, maxOutputTokens: 4_000 }
+const GEMINI_LIMITS = { maxContextChars: 200_000, maxHistoryChars: 40_000, maxOutputTokens: 4_000 }
 // The free Groq tier takes 8,000 tokens a minute, question and answer included.
-const GROQ_LIMITS = { maxContextChars: 16_000, maxOutputTokens: 1_500 }
+const GROQ_LIMITS = { maxContextChars: 16_000, maxHistoryChars: 4_000, maxOutputTokens: 1_500 }
 
 // Visitors wait for the first word, so the models think as little as they allow.
 // With 'low', Flash-Lite could take more than 8 seconds to start. Gemini 2.5 has
