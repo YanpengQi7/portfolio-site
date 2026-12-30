@@ -6,7 +6,7 @@ import { PUBLIC_REPOS } from '@/lib/repositories'
 const IMPACT_METRICS = [
   { value: '5', label: 'Years building production systems' },
   { value: '1M+', label: 'Users supported at scale' },
-  { value: '6', label: 'Pull requests merged in five projects, including NodeBB and AIBrix' },
+  { value: '8', label: 'Pull requests merged in seven projects, including NodeBB and AIBrix' },
   { value: String(PUBLIC_REPOS.length), label: 'Public repos to read' },
 ]
 
@@ -129,17 +129,6 @@ const PROJECTS = [
     ],
   },
   {
-    title: 'Book Traveler / Shuzhongren',
-    period: '2026',
-    url: 'https://book-traveler.vercel.app/',
-    accent: 'text-amber-300 border-amber-300/20 bg-amber-300/8',
-    bullets: [
-      'Built an AI-driven interactive wuxia fiction app where readers create a character, enter a novel world, and steer irreversible story branches.',
-      'Designed a three-beat narrative engine that generates outlines, chapter direction, and major fate nodes while preserving a classical Chinese prose style.',
-      'Implemented archive-oriented product flows for starting, continuing, and eventually sharing personalized story runs across multiple source worlds.',
-    ],
-  },
-  {
     title: 'Admitly',
     period: '2025',
     accent: 'text-cyan-400 border-cyan-400/20 bg-cyan-400/8',
@@ -147,16 +136,6 @@ const PROJECTS = [
       'Orchestrated 16 task-tagged AI operations across four agent pipelines, including a deep research agent with a budget of up to 12 steps and a five-stage essay coaching system.',
       'Built hybrid retrieval that merges keyword matches and pgvector search with reciprocal rank fusion.',
       'Implemented model routing across Opus, Sonnet, and Haiku, with the cost of every call logged.',
-    ],
-  },
-  {
-    title: 'AI Financial Intelligence Agent',
-    period: '2024',
-    accent: 'text-green-400 border-green-400/20 bg-green-400/8',
-    bullets: [
-      'Engineered a multi-tool reasoning agent using Claude function calling to chain five tools across news, filings, pricing, technicals, and sentiment.',
-      'Returned structured investment signals with cited sources.',
-      'Built an embedding-based clustering pipeline and few-shot sentiment classifier.',
     ],
   },
 ]

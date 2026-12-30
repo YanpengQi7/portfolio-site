@@ -6,7 +6,15 @@ const PUBLISHED_CONTENT = [
   "./content/projects/**/*",
 ];
 
+// Projects that are no longer on the site.
+const REMOVED_PROJECTS = "book-traveler|ai-financial-agent|auto-apply-extension|study-abroad-platform";
+
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: `/projects/:slug(${REMOVED_PROJECTS})`, destination: "/projects", permanent: false },
+    ];
+  },
   images: {
     remotePatterns: [
       {

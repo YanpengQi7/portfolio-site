@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Design tokens. --signal marks links and requests that had to wait. */
+/* Design tokens. --signal is the one accent color. */
 :root, [data-theme="light"] {
   --ink:         #17251f;
   --ink-2:       #3d4f46;
@@ -13,8 +13,6 @@
   --rule-strong: rgba(23, 37, 31, 0.35);
   --page:        #ecf0eb;
   --signal:      #944f00;
-  --failed:      #b3261e;
-  --band:        rgba(23, 37, 31, 0.06);
 
   --font-site-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 }
@@ -27,8 +25,6 @@
   --rule-strong: rgba(230, 236, 230, 0.35);
   --page:        #14211d;
   --signal:      #f0b354;
-  --failed:      #ff8a78;
-  --band:        rgba(230, 236, 230, 0.05);
 }
 
 /* Hairline utilities — must be 0.5px to look right on retina */

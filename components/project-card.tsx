@@ -33,21 +33,6 @@ const PROJECT_VISUALS: Record<string, { gradient: string; icon: string; accent: 
     icon: '🎓',
     accent: 'text-cyan-400 border-cyan-400/30',
   },
-  'ai-financial-agent': {
-    gradient: 'from-green-500/20 via-emerald-600/10 to-teal-600/20',
-    icon: '📈',
-    accent: 'text-green-400 border-green-400/30',
-  },
-  'auto-apply-extension': {
-    gradient: 'from-orange-500/20 via-amber-600/10 to-yellow-600/20',
-    icon: '⚡',
-    accent: 'text-orange-400 border-orange-400/30',
-  },
-  'study-abroad-platform': {
-    gradient: 'from-purple-500/20 via-violet-600/10 to-pink-600/20',
-    icon: '🌏',
-    accent: 'text-purple-400 border-purple-400/30',
-  },
 }
 
 const DEFAULT_VISUAL = {

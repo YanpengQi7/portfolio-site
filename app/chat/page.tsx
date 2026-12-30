@@ -14,7 +14,7 @@ const SUGGESTIONS = [
   { text: "What AI projects has Yanpeng built?", icon: "🤖" },
   { text: "How does the RAG pipeline in Admitly work?", icon: "🔍" },
   { text: "What did Yanpeng work on before Instacart?", icon: "☁️" },
-  { text: "Tell me about the AI Financial Agent", icon: "📈" },
+  { text: "Which open source bugs has Yanpeng fixed?", icon: "🔧" },
   { text: "What makes Yanpeng a strong hire?", icon: "⚡" },
 ]
 

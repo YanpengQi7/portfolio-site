@@ -7,7 +7,7 @@ export const size = {
 
 export const contentType = 'image/png'
 
-// The shape of the chart on the home page: requests sent one after another, all answered at once.
+// Requests sent one after another to a frozen server, all answered when it came back.
 const WAITS = [
   { top: 13, left: 10 },
   { top: 24, left: 21 },
