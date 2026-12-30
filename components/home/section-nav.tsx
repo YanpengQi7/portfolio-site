@@ -5,8 +5,8 @@ import styles from '@/app/home.module.css'
 
 const SECTIONS = [
   { id: 'about', label: 'About' },
-  { id: 'projects', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
   { id: 'writing', label: 'Writing' },
 ]
 
