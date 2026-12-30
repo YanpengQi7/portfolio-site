@@ -34,7 +34,7 @@ function toDay(value: string | Date): string {
   return typeof value === 'string' ? value : new Date(value).toISOString().slice(0, 10)
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')

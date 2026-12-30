@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { PUBLIC_REPOS } from '@/lib/repositories'
+import { pageMetadata } from '@/lib/site'
 
 const PRIVATE_WORK = [
   {
@@ -11,10 +12,12 @@ const PRIVATE_WORK = [
   },
 ]
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: '/repositories',
   title: 'Yanpeng Qi — Repositories',
   description: 'Selected repositories and codebases from Yanpeng Qi.',
-}
+  image: '/opengraph-image',
+})
 
 export default function RepositoriesPage() {
   return (

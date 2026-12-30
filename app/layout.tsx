@@ -5,6 +5,7 @@ import CursorLight from '@/components/cursor-light'
 import ThemeInitScript from '@/components/theme-init-script'
 import CommandPalette from '@/components/command-palette'
 import ThemeToggle from '@/components/theme-toggle'
+import { HOME, SITE_URL, pageMetadata } from '@/lib/site'
 import './globals.css'
 
 const schibsted = localFont({
@@ -14,21 +15,10 @@ const schibsted = localFont({
 })
 
 export const metadata: Metadata = {
-  title: 'Yanpeng Qi — Senior SRE & AI Builder',
-  description: 'Senior SRE at Instacart. AI tools for incident response, tested with evals, and experiments on how AI systems fail.',
-  metadataBase: new URL('https://yanpengqi.com'),
-  openGraph: {
-    title: 'Yanpeng Qi — Senior SRE & AI Builder',
-    description: 'Senior SRE at Instacart. AI tools for incident response, tested with evals, and experiments on how AI systems fail.',
-    url: 'https://yanpengqi.com',
-    siteName: 'Yanpeng Qi',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Yanpeng Qi — Senior SRE & AI Builder',
-    description: 'Senior SRE at Instacart. AI tools for incident response, tested with evals, and experiments on how AI systems fail.',
-  },
+  metadataBase: new URL(SITE_URL),
+  ...pageMetadata(HOME),
+  // A page that sets no address of its own, such as "not found", must not claim to be the home page.
+  alternates: undefined,
   icons: {
     icon: '/icon',
     shortcut: '/icon',

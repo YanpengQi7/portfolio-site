@@ -1,8 +1,12 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import JsonLd from '@/components/json-ld'
+import PostList from '@/components/site/post-list'
 import SiteLinks from '@/components/site/site-links'
 import styles from '@/components/site/site.module.css'
-import { getProject, getAllProjects, withoutTitle } from '@/lib/content'
+import { getAllBlogPosts, getAllProjects, getProject, withoutTitle } from '@/lib/content'
+import { postsAboutProject } from '@/lib/related'
+import { PERSON, SITE_URL, pageMetadata } from '@/lib/site'
 
 export async function generateStaticParams() {
   const projects = await getAllProjects()
@@ -16,20 +20,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return {}
   }
 
-  return {
+  return pageMetadata({
+    path: `/projects/${slug}`,
     title: `${project.title} — Yanpeng Qi`,
+    shareTitle: project.title,
     description: project.subtitle,
-    openGraph: {
-      title: project.title,
-      description: project.subtitle,
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: project.title,
-      description: project.subtitle,
-    },
-  }
+  })
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -37,8 +33,23 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const project = await getProject(slug)
   if (!project) notFound()
 
+  const posts = postsAboutProject(project, await getAllBlogPosts())
+
   return (
     <div className={styles.page}>
+      {project.repoUrl && (
+        <JsonLd
+          data={{
+            '@type': 'SoftwareSourceCode',
+            name: project.title,
+            description: project.subtitle,
+            codeRepository: project.repoUrl,
+            keywords: project.tech,
+            url: `${SITE_URL}/projects/${slug}`,
+            author: PERSON,
+          }}
+        />
+      )}
       <header className={styles.side}>
         <div>
           <Link href="/projects" className={styles.home}>
@@ -63,6 +74,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           className={`prose-custom ${styles.article}`}
           dangerouslySetInnerHTML={{ __html: withoutTitle(project.contentHtml) }}
         />
+        {posts.length > 0 && (
+          <section className={styles.section} aria-labelledby="posts-title">
+            <h2 id="posts-title">Posts about it</h2>
+            <PostList posts={posts} />
+          </section>
+        )}
       </main>
     </div>
   )

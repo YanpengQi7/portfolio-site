@@ -2,6 +2,7 @@ import SectionNav from '@/components/site/section-nav'
 import SiteLinks from '@/components/site/site-links'
 import styles from '@/components/site/site.module.css'
 import Link from 'next/link'
+import { pageMetadata } from '@/lib/site'
 
 const SECTIONS = [
   { id: 'summary', label: 'Summary' },
@@ -178,10 +179,12 @@ const SKILL_GROUPS = [
   },
 ]
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: '/cv',
   title: 'Yanpeng Qi — CV',
   description: 'Experience, projects, education, and technical strengths for Yanpeng Qi.',
-}
+  image: '/opengraph-image',
+})
 
 export default function CvPage() {
   return (

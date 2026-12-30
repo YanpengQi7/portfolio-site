@@ -1,10 +1,12 @@
 import Link from 'next/link'
+import JsonLd from '@/components/json-ld'
 import ProjectEntry from '@/components/site/project-entry'
 import SectionNav from '@/components/site/section-nav'
 import SocialLinks from '@/components/site/social-links'
 import styles from '@/components/site/site.module.css'
 import PostList from '@/components/site/post-list'
 import { getAllBlogPosts, getAllProjects } from '@/lib/content'
+import { HOME, PERSON, pageMetadata } from '@/lib/site'
 
 const SECTIONS = [
   { id: 'about', label: 'About' },
@@ -64,6 +66,8 @@ const JOBS = [
   },
 ]
 
+export const metadata = pageMetadata(HOME)
+
 export default async function HomePage() {
   const [projects, posts] = await Promise.all([getAllProjects(), getAllBlogPosts()])
   const shown = projects.filter(p => p.order <= 5)
@@ -71,6 +75,7 @@ export default async function HomePage() {
 
   return (
     <div className={styles.page}>
+      <JsonLd data={{ '@type': 'ProfilePage', mainEntity: PERSON }} />
       <header className={styles.side}>
         <div>
           <h1 className={styles.name}>Yanpeng Qi</h1>
@@ -82,9 +87,10 @@ export default async function HomePage() {
         </div>
         <div className={styles.links}>
           <p>
-            <Link href="/chat">Ask my AI</Link>
-            <Link href="/cv">CV</Link>
+            <Link href="/projects">Projects</Link>
             <Link href="/blog">Writing</Link>
+            <Link href="/cv">CV</Link>
+            <Link href="/chat">Ask my AI</Link>
           </p>
           <SocialLinks />
         </div>

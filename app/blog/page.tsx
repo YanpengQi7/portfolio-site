@@ -3,20 +3,13 @@ import PostList from '@/components/site/post-list'
 import SiteLinks from '@/components/site/site-links'
 import styles from '@/components/site/site.module.css'
 import { getAllBlogPosts } from '@/lib/content'
+import { FEED_PATH, pageMetadata } from '@/lib/site'
 
-export const metadata = {
+export const metadata = pageMetadata({
+  path: '/blog',
   title: 'Yanpeng Qi — Writing',
   description: 'Notes on outages, evals and running AI systems.',
-  openGraph: {
-    title: 'Yanpeng Qi — Writing',
-    description: 'Notes on outages, evals and running AI systems.',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Yanpeng Qi — Writing',
-    description: 'Notes on outages, evals and running AI systems.',
-  },
-}
+})
 
 export default async function BlogPage() {
   const posts = await getAllBlogPosts()
@@ -30,6 +23,9 @@ export default async function BlogPage() {
           </Link>
           <h1 className={styles.title}>Writing</h1>
           <p className={styles.intro}>Notes on outages, evals and running AI systems.</p>
+          <p className={`${styles.intro} ${styles.actions}`}>
+            <a href={FEED_PATH}>RSS feed</a>
+          </p>
         </div>
         <SiteLinks current="/blog" />
       </header>
