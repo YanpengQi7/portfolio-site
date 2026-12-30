@@ -2,6 +2,7 @@ import Link from 'next/link'
 import ProjectEntry from '@/components/site/project-entry'
 import SectionNav from '@/components/site/section-nav'
 import styles from '@/components/site/site.module.css'
+import PostList from '@/components/site/post-list'
 import { getAllBlogPosts, getAllProjects } from '@/lib/content'
 
 const SECTIONS = [
@@ -44,11 +45,7 @@ const JOBS = [
   {
     period: '2026 to now',
     role: 'Senior Site Reliability Engineer, Instacart',
-    points: [
-      'Working on an incident mode for production.',
-      'Working on self-service kill switches, so teams can turn a feature off themselves.',
-      'Adding a comment to each SQL query, so it is easy to trace where a query came from.',
-    ],
+    points: ['Working on production reliability: incident management, kill switches and database query tracing.'],
   },
   {
     period: '2021 to 2026',
@@ -66,14 +63,6 @@ const JOBS = [
   },
 ]
 
-const formatDate = (day: string) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-
 export default async function HomePage() {
   const [projects, posts] = await Promise.all([getAllProjects(), getAllBlogPosts()])
   const shown = projects.filter(p => p.order <= 5)
@@ -86,7 +75,7 @@ export default async function HomePage() {
           <h1 className={styles.name}>Yanpeng Qi</h1>
           <p className={styles.role}>Senior SRE at Instacart</p>
           <p className={styles.tagline}>
-            I break servers and databases on purpose to see what users get.
+            I build AI tools for incidents, and I measure them before I trust them.
           </p>
           <SectionNav sections={SECTIONS} />
         </div>
@@ -94,7 +83,7 @@ export default async function HomePage() {
           <p>
             <Link href="/chat">Ask my AI</Link>
             <Link href="/cv">CV</Link>
-            <Link href="/game">Game</Link>
+            <Link href="/blog">Writing</Link>
           </p>
           <p>
             <a href="https://github.com/YanpengQi7">GitHub</a>
@@ -109,17 +98,21 @@ export default async function HomePage() {
           <h2 id="about-title" className={styles.aside}>About</h2>
           <div className={styles.prose}>
             <p>
-              A server that dies is easy to notice. One that freezes can keep its connections open,
-              still pass its health check, and leave people waiting. I build tools that cause these failures,
-              measure them and help fix them.
+              I build AI tools for incident response and test them with evals. My incident copilot links
+              every factual claim to its evidence. When a single model call did as well as my agent, I{' '}
+              <a href="https://github.com/YanpengQi7/ai-reliability-copilot/blob/main/notes/reports/live-fault-eval.md">
+                published that
+              </a>{' '}
+              too.
             </p>
             <p>
-              I test open source projects this way, report what breaks and send fixes. Eight of my pull
-              requests have been merged, in seven projects.
+              I also test what happens when the services behind an app or a model fail. A server that dies is
+              easy to notice. One that freezes can keep its connections open, still pass its health check,
+              and leave people waiting.
             </p>
             <p>
-              I also build AI tools for incident response. I live in Greater Seattle and I am open to
-              opportunities.
+              I report what I find in open source projects and send fixes. Eight of my pull requests have
+              been merged, in seven projects. I live in Greater Seattle.
             </p>
           </div>
         </section>
@@ -185,17 +178,7 @@ export default async function HomePage() {
 
         <section id="writing" className={styles.section} aria-labelledby="writing-title">
           <h2 id="writing-title">Writing</h2>
-          <ul className={styles.list}>
-            {recentPosts.map(post => (
-              <li key={post.slug}>
-                <Link href={`/blog/${post.slug}`}>
-                  <span className={styles.itemTitle}>{post.title}</span>
-                  <span className={styles.itemText}>{post.subtitle}</span>
-                  <time dateTime={post.date}>{formatDate(post.date)}</time>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <PostList posts={recentPosts} />
           <p className={styles.more}>
             <Link href="/blog">All {posts.length} posts</Link>
           </p>

@@ -31,8 +31,8 @@ export function OgFrame({
         position: 'relative',
         overflow: 'hidden',
         background:
-          '#14211d',
-        color: '#e6ece6',
+          '#101a2e',
+        color: '#e5eaf4',
         fontFamily: 'sans-serif',
       }}
     >
@@ -61,7 +61,7 @@ export function OgFrame({
               fontSize: 22,
               letterSpacing: '0.32em',
               textTransform: 'uppercase',
-              color: '#f0b354',
+              color: '#f5b95f',
             }}
           >
             <span
@@ -69,7 +69,7 @@ export function OgFrame({
                 width: 10,
                 height: 10,
                 borderRadius: 9999,
-                background: '#f0b354',
+                background: '#f5b95f',
                 display: 'flex',
               }}
             />
@@ -126,11 +126,11 @@ export function OgFrame({
                 style={{
                   display: 'flex',
                   borderRadius: 9999,
-                  border: '1px solid rgba(240,179,84,0.22)',
-                  background: 'rgba(240,179,84,0.08)',
+                  border: '1px solid rgba(245,185,95,0.22)',
+                  background: 'rgba(245,185,95,0.08)',
                   padding: '12px 18px',
                   fontSize: 21,
-                  color: '#e6ece6',
+                  color: '#e5eaf4',
                 }}
               >
                 {accent}
@@ -148,7 +148,7 @@ export function OgFrame({
               color: 'rgba(240,244,252,0.58)',
             }}
           >
-            <div style={{ display: 'flex', fontWeight: 600, color: '#e6ece6' }}>{footerLeft}</div>
+            <div style={{ display: 'flex', fontWeight: 600, color: '#e5eaf4' }}>{footerLeft}</div>
             <div style={{ display: 'flex' }}>{footerRight}</div>
           </div>
         </div>

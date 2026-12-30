@@ -19,7 +19,7 @@ export default function ProjectEntry({
     <article className={styles.project}>
       {summary && (
         <Image
-          src={`/projects/${slug}.webp`}
+          src={`/project-images/${slug}.webp`}
           alt={summary.alt}
           width={640}
           height={400}

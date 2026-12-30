@@ -15,7 +15,7 @@ const SUGGESTIONS = [
   { text: "How does the RAG pipeline in Admitly work?", icon: "🔍" },
   { text: "What did Yanpeng work on before Instacart?", icon: "☁️" },
   { text: "Which open source bugs has Yanpeng fixed?", icon: "🔧" },
-  { text: "What makes Yanpeng a strong hire?", icon: "⚡" },
+  { text: "What is Yanpeng's strongest project?", icon: "⚡" },
 ]
 
 type TextPart = { type: 'text'; text: string }

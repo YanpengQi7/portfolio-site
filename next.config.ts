@@ -12,6 +12,7 @@ const REMOVED_PROJECTS = "book-traveler|ai-financial-agent|auto-apply-extension|
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      { source: "/game", destination: "/", permanent: false },
       { source: `/projects/:slug(${REMOVED_PROJECTS})`, destination: "/projects", permanent: false },
     ];
   },

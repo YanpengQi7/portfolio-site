@@ -14,11 +14,11 @@ const schibsted = localFont({
 
 export const metadata: Metadata = {
   title: 'Yanpeng Qi — Senior SRE & AI Builder',
-  description: 'Senior SRE at Instacart. AI tools for incident response, and tests that break servers and databases on purpose to see what users get.',
+  description: 'Senior SRE at Instacart. AI tools for incident response, tested with evals, and experiments on how AI systems fail.',
   metadataBase: new URL('https://yanpengqi.com'),
   openGraph: {
     title: 'Yanpeng Qi — Senior SRE & AI Builder',
-    description: 'Senior SRE at Instacart. AI tools for incident response, and tests that break servers and databases on purpose to see what users get.',
+    description: 'Senior SRE at Instacart. AI tools for incident response, tested with evals, and experiments on how AI systems fail.',
     url: 'https://yanpengqi.com',
     siteName: 'Yanpeng Qi',
     type: 'website',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Yanpeng Qi — Senior SRE & AI Builder',
-    description: 'Senior SRE at Instacart. AI tools for incident response, and tests that break servers and databases on purpose to see what users get.',
+    description: 'Senior SRE at Instacart. AI tools for incident response, tested with evals, and experiments on how AI systems fail.',
   },
   icons: {
     icon: '/icon',
