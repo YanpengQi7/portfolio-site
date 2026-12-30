@@ -203,11 +203,17 @@
   line-height: 1.5;
 }
 
-.list time {
+.list time,
+.itemNote {
   grid-column: 2;
   grid-row: 1;
   color: var(--ink-3);
   font-size: 0.9375rem;
+}
+
+.reported {
+  max-width: 38rem;
+  margin: 1.5rem 0 0;
 }
 
 .more {
@@ -272,7 +278,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .list time {
+  .list time,
+  .itemNote {
     grid-column: 1;
     grid-row: auto;
   }

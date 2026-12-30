@@ -6,7 +6,7 @@ import { PUBLIC_REPOS } from '@/lib/repositories'
 const IMPACT_METRICS = [
   { value: '5', label: 'Years building production systems' },
   { value: '1M+', label: 'Users supported at scale' },
-  { value: '6', label: 'Pull requests merged in five projects, including NodeBB and AIBrix' },
+  { value: '8', label: 'Pull requests merged in seven projects, including NodeBB and AIBrix' },
   { value: String(PUBLIC_REPOS.length), label: 'Public repos to read' },
 ]
 
