@@ -98,8 +98,8 @@ export default async function HomePage() {
           <h2 id="about-title">About</h2>
           <div className={styles.prose}>
             <p>
-              A server that dies is easy to notice. One that freezes keeps its connections open, passes
-              its health check and leaves people waiting. I build tools that cause these failures,
+              A server that dies is easy to notice. One that freezes can keep its connections open,
+              still pass its health check, and leave people waiting. I build tools that cause these failures,
               measure them and help fix them.
             </p>
             <p>
