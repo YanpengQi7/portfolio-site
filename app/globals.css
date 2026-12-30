@@ -159,10 +159,12 @@
     /* Light from the corner where the name is. */
     background-image: radial-gradient(70rem 50rem at 0 0, var(--glow), transparent 70%);
     background-attachment: fixed;
-    transition: background-color 0.45s ease, color 0.35s ease;
   }
   html { @apply font-sans; }
 }
+
+/* Only while the theme changes. On page load it would show as a flash. */
+.theme-fade body { transition: background-color 0.45s ease, color 0.35s ease; }
 
 /* The light that follows the mouse, behind the text */
 .cursor-light {

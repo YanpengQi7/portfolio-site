@@ -1,0 +1,189 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: 0;
+}
+
+.conversation {
+  flex: 1;
+  max-width: 42rem;
+}
+
+.suggestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.suggestions li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.suggestions button {
+  width: 100%;
+  padding: 0.95rem 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestions button:hover {
+  color: var(--signal);
+}
+
+.question {
+  margin: 3rem 0 0;
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.question:first-child {
+  margin-top: 0;
+}
+
+.answer {
+  margin-top: 0.9rem;
+  overflow-wrap: break-word;
+}
+
+.answer :is(p, ul, ol) {
+  margin-bottom: 0.9rem;
+}
+
+.answer li {
+  line-height: 1.6;
+}
+
+.progress {
+  margin: 0.9rem 0 0;
+  color: var(--ink-3);
+}
+
+.pages {
+  margin-top: 0.9rem;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+}
+
+.pages summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.pages summary:hover {
+  color: var(--ink);
+}
+
+.pages ul {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pages li {
+  margin: 0.25rem 0 0;
+}
+
+.error {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.error p {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+}
+
+.error button {
+  color: var(--signal);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+/* Keeps the last line clear of the form when the page scrolls to it. */
+.bottom {
+  height: 1px;
+  scroll-margin-bottom: 11rem;
+}
+
+.form {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  gap: 1.25rem;
+  max-width: 42rem;
+  margin-top: 3rem;
+  padding: 1rem 0 2.75rem;
+}
+
+/* Hides the text that scrolls under the form. The edges fade, so no box shows. */
+.form::before {
+  content: '';
+  position: absolute;
+  inset: -1.5rem -1.25rem 0;
+  z-index: -1;
+  background: var(--page);
+  mask-image:
+    linear-gradient(transparent, #000 2.5rem), linear-gradient(90deg, transparent, #000 1.25rem calc(100% - 1.25rem), transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule-strong);
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+}
+
+.form input::placeholder {
+  color: var(--ink-3);
+}
+
+.form input:focus {
+  border-color: var(--signal);
+  box-shadow: 0 1px 0 var(--signal);
+}
+
+.form button {
+  padding: 0.7rem 0;
+  color: var(--signal);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.form button:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+/* Leaves room for the theme button in the corner. */
+@media (max-width: 1420px) {
+  .form {
+    padding-bottom: 5.25rem;
+  }
+
+  .bottom {
+    scroll-margin-bottom: 13rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .main {
+    min-height: auto;
+  }
+}
