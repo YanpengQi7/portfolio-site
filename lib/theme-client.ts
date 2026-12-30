@@ -18,7 +18,13 @@ export function readTheme(): ThemeMode {
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
 }
 
+let fadeTimer: number | undefined
+
 export function applyTheme(theme: ThemeMode) {
+  document.documentElement.classList.add('theme-fade')
+  window.clearTimeout(fadeTimer)
+  fadeTimer = window.setTimeout(() => document.documentElement.classList.remove('theme-fade'), 500)
+
   document.documentElement.dataset.theme = theme
   document.documentElement.style.colorScheme = theme
   window.localStorage.setItem(THEME_STORAGE_KEY, theme)
