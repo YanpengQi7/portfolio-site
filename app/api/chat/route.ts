@@ -4,7 +4,7 @@ import type { UIMessage } from 'ai'
 import { answerWithFallback } from '@/lib/ai/answer'
 import type { AnswerResult } from '@/lib/ai/answer'
 import { getCandidates } from '@/lib/ai/provider'
-import { checkChatRateLimit, getClientIp } from '@/lib/ai/rate-limit'
+import { checkChatRateLimit, describeWait, getClientIp } from '@/lib/ai/rate-limit'
 import { saveConversation } from '@/lib/ai/conversation-store'
 import { parseChatRequest } from '@/lib/ai/request'
 import { buildContext, loadPages } from '@/lib/ai/retrieval'
@@ -18,10 +18,10 @@ export async function POST(req: Request) {
 
   if (!rateLimit.success) {
     const retryAfterSeconds = Math.max(1, Math.ceil((rateLimit.reset - Date.now()) / 1000))
-    return new Response(
-      `Too many questions in one minute. Please wait about ${retryAfterSeconds} seconds and try again.`,
-      { status: 429, headers: { 'Retry-After': String(retryAfterSeconds) } },
-    )
+    return new Response(describeWait(retryAfterSeconds), {
+      status: 429,
+      headers: { 'Retry-After': String(retryAfterSeconds) },
+    })
   }
 
   const parsed = parseChatRequest(await req.json().catch(() => null))
