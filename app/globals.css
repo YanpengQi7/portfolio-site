@@ -13,6 +13,7 @@
   --rule-strong: rgba(22, 32, 58, 0.35);
   --page:        #f3f5fa;
   --glow:        rgba(255, 255, 255, 0.9);
+  --cursor:      rgba(70, 105, 200, 0.1);
   --signal:      #8f4a00;
 
   --font-site-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
@@ -26,6 +27,7 @@
   --rule-strong: rgba(229, 234, 244, 0.35);
   --page:        #101a2e;
   --glow:        rgba(78, 116, 205, 0.2);
+  --cursor:      rgba(78, 116, 205, 0.2);
   --signal:      #f5b95f;
 }
 
@@ -160,6 +162,24 @@
     transition: background-color 0.45s ease, color 0.35s ease;
   }
   html { @apply font-sans; }
+}
+
+/* The light that follows the mouse, behind the text */
+.cursor-light {
+  position: fixed;
+  top: -37.5rem;
+  left: -37.5rem;
+  z-index: -1;
+  width: 75rem;
+  height: 75rem;
+  background: radial-gradient(closest-side, var(--cursor), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-light { display: none; }
 }
 
 /* ── Custom animations ── */

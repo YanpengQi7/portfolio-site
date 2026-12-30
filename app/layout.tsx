@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
+import CursorLight from '@/components/cursor-light'
 import ThemeInitScript from '@/components/theme-init-script'
 import CommandPalette from '@/components/command-palette'
 import ThemeToggle from '@/components/theme-toggle'
@@ -44,6 +45,7 @@ export default function RootLayout({
     <html lang="en" className={`${schibsted.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <ThemeInitScript />
+        <CursorLight />
         {children}
         <CommandPalette />
         <ThemeToggle />
