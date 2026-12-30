@@ -39,19 +39,29 @@ const PAGE_BREAK = '\n\n=====\n\n'
 function selectContext(pages: Page[], query: string, maxChars: number): SiteContext {
   // The profile and skills answer most questions about the person, and the list
   // of the other pages answers "what else is there".
-  const core = pages.filter(page => page.kind === 'profile' || page.kind === 'skills')
-  const others = pages.filter(page => !core.includes(page))
+  const others = pages.filter(page => page.kind !== 'profile' && page.kind !== 'skills')
+  // The list of pull requests keeps growing, so it competes with the other
+  // sections instead of taking room in every answer.
+  const contributions: Page[] = []
+  const core = pages.filter(page => !others.includes(page)).map(page => {
+    const sections = page.body.split(/\n(?=## )/)
+    const isContributions = (section: string) => section.startsWith('## Open Source Contributions')
+    if (!sections.some(isContributions)) return page
+    contributions.push({ ...page, body: sections.filter(isContributions).join('\n') })
+    return { ...page, body: sections.filter(section => !isContributions(section)).join('\n') }
+  })
   const list = others
     .map(page => (page.kind === 'project'
       ? `- Project: ${page.title}. ${page.subtitle} (${page.url})`
       : `- Post: ${page.title} (${page.url})`))
+    .concat(contributions.map(page => `- CV: open source contributions, merged and open pull requests (${page.url})`))
     .join('\n')
 
   const blocks = [...core.map(renderPage), `All projects and posts on the site:\n${list}`]
   let used = blocks.join(PAGE_BREAK).length
   const picked = new Map<Page, string[]>()
 
-  for (const { page, text } of rankSections(others, query)) {
+  for (const { page, text } of rankSections([...others, ...contributions], query)) {
     const cost = text.length + (picked.has(page) ? 2 : renderHeader(page).length + PAGE_BREAK.length)
     if (used + cost > maxChars) continue
     used += cost
@@ -152,7 +162,10 @@ const CHINESE_TERMS: Record<string, string> = {
   代码审查: 'code review',
   容量: 'capacity traffic',
   流量: 'traffic',
-  开源: 'open source',
+  开源: 'open source contributions',
+  贡献: 'open source contributions',
+  合并: 'merged pull requests',
+  PR: 'pull requests',
   留学: 'graduate admissions study abroad',
   申请: 'admissions application',
   插件: 'plugin',

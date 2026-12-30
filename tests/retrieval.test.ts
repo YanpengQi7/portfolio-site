@@ -64,6 +64,25 @@ describe('buildContext', () => {
     expect(used.map(page => page.url)).toContain(url)
   })
 
+  it.each([
+    'Which of his pull requests were merged?',
+    'What open source contributions has he made?',
+    '他给哪些开源项目做过贡献？',
+    '有哪些 PR 已经合并了？',
+  ])('gives a small model the list of pull requests when asked: %s', question => {
+    expect(buildContext(pages, question, 16_000).text).toContain('github.com/NodeBB/NodeBB/pull/15278')
+  })
+
+  it('has room for the right page when more posts are published', () => {
+    const post = pages.find(page => page.kind === 'blog')!
+    const more = Array.from({ length: 10 }, (_, i): Page => ({
+      ...post, title: `A new post with a title of a usual length, number ${i}`, url: `/blog/new-post-${i}`, body: 'New.',
+    }))
+    for (const [question, url] of QUESTIONS) {
+      expect(buildContext([...pages, ...more], question, 16_000).pages.map(page => page.url), question).toContain(url)
+    }
+  })
+
   it('always gives a small model the profile and the list of all projects', () => {
     const { text } = buildContext(pages, 'zzz', 16_000)
     expect(text).toContain('Instacart')
