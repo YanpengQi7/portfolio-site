@@ -217,8 +217,8 @@ export default function CvPage() {
               and full-stack systems for a consumer product with over a million users.
             </p>
             <p>
-              In my own time I test how software behaves when the services it depends on fail. Eight of my
-              pull requests to open source projects have been merged, in seven projects including NodeBB and
+              In my own time I test how software behaves when the services it depends on fail. Ten of my
+              pull requests to open source projects have been merged, in nine projects including NodeBB and
               AIBrix.
             </p>
           </div>

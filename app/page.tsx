@@ -114,8 +114,8 @@ export default async function HomePage() {
               and leave people waiting.
             </p>
             <p>
-              I report what I find in open source projects and send fixes. Eight of my pull requests have
-              been merged, in seven projects. I live in Greater Seattle.
+              I report what I find in open source projects and send fixes. Ten of my pull requests have
+              been merged, in nine projects. I live in Greater Seattle.
             </p>
           </div>
         </section>
