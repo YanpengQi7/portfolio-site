@@ -40,9 +40,6 @@ const ACCENT_MAP: Record<string, string> = {
   bowout: 'text-violet-400 border-violet-400/30 bg-violet-400/10',
   'flake8-tmo': 'text-cyan-400 border-cyan-400/30 bg-cyan-400/10',
   admitly: 'text-cyan-400 border-cyan-400/30 bg-cyan-400/10',
-  'ai-financial-agent': 'text-green-400 border-green-400/30 bg-green-400/10',
-  'auto-apply-extension': 'text-orange-400 border-orange-400/30 bg-orange-400/10',
-  'study-abroad-platform': 'text-purple-400 border-purple-400/30 bg-purple-400/10',
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
