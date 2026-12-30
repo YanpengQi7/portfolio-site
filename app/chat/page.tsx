@@ -121,7 +121,8 @@ export default function ChatPage() {
             It reads my profile, projects and posts, and answers from them. 也可以用中文提问。
           </p>
           <p className={`${site.intro} ${site.muted}`}>
-            {lastMeta?.model ?? PRIMARY_MODEL_LABEL} writes the answers, so check what matters.
+            {lastMeta?.model ?? PRIMARY_MODEL_LABEL} writes the answers, so check what matters. Chats may be
+            stored for up to 30 days.
             {lastMeta?.fallback && ' It took over because the first model did not answer.'}
           </p>
         </div>
