@@ -30,7 +30,9 @@ I tested it on 2026-12-22 with Claude Opus 5.6, on 11 cases with 3 runs each. Th
 | No traffic | 0 of 3 | 3 of 3 |
 | Stuck for only 35 seconds | 0 of 3 | 3 of 3 |
 
-The last row was 1 of 3 until this test exposed a bug in my code: the agent dropped metrics when a service had no history. The report has the [method, all cases and limits](https://github.com/YanpengQi7/ai-reliability-copilot/blob/main/notes/reports/vllm-fault-eval.md).
+The last row was 1 of 3 until this test exposed a bug in my code: the agent dropped metrics when a service had no history.
+
+**A fixed rule does as well here.** Four lines, written after the cases were known, also get 11 of 11 with the same signals. These cases show which signal to connect, not that a model is needed. The report has the [method, all cases and limits](https://github.com/YanpengQi7/ai-reliability-copilot/blob/main/notes/reports/vllm-fault-eval.md).
 
 ### On simulated faults
 On 2026-12-19 I stored ten simulated faults in real Prometheus and Loki servers. Each was run up to three times, with a DeepSeek model:
@@ -40,7 +42,7 @@ On 2026-12-19 I stored ten simulated faults in real Prometheus and Loki servers.
 | This agent | 24 of 29 | 9.7 s | $0.0082 |
 | One model call with all the evidence | 24 of 30 | 4.0 s | $0.0023 |
 
-**The agent did not beat a single call.** On this small test it was slower and cost more. An agent may help when the evidence is too large for one prompt, but this test does not show that. No run marked a wrong cause as supported. The report has the [method, failures and limits](https://github.com/YanpengQi7/ai-reliability-copilot/blob/main/notes/reports/live-fault-eval.md).
+**The agent did not beat a single call.** On this small test it was slower and cost more. An agent may help when the evidence is too large for one prompt, but this test does not show that. No run of either version marked any cause as supported, right or wrong. The report has the [method, failures and limits](https://github.com/YanpengQi7/ai-reliability-copilot/blob/main/notes/reports/live-fault-eval.md).
 
 ## How it works
 - The model can only pick from the metrics you list and give literal search text. It never writes PromQL or LogQL queries.

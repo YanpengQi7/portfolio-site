@@ -50,6 +50,9 @@ Merged pull requests:
 Open pull requests, waiting for review:
 - Apache Airflow: add a timeout setting to the FTP hooks. github.com/apache/airflow/pull/80116
 - LiteLLM: keep the last working deployment in use when the others are down. github.com/BerriAI/litellm/pull/61165
+- Dagster: add a timeout to the failure alerts sent by mail. github.com/dagster-io/dagster/pull/34722
+- Prefect: keep a silent mail server from blocking the event loop. github.com/PrefectHQ/prefect/pull/24753
+- vLLM Router: send requests with the same prompt to the same server again, with a default vLLM. github.com/vllm-project/router/pull/852
 - llm-d: document a readiness probe that notices a stuck vLLM engine. github.com/llm-d/llm-d/pull/3389
 
 Own projects: ai-reliability-copilot, inference-outage-lab, outage-proof, bowout, flake8-tmo, mcp-recall.

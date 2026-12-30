@@ -22,9 +22,9 @@ uvx flake8-tmo .
 ```
 
 ## What it found
-Version 0.2.0 reported six calls in Apache Airflow, in the code that connects to FTP and IMAP servers. I ran each one against a test server that stops responding. All six were still blocked when I stopped them after 10 minutes.
+It reported calls without a timeout in Apache Airflow, Dagster, Feast, Great Expectations, Prefect and LlamaIndex. I ran the calls in [this table](https://github.com/YanpengQi7/flake8-tmo#what-it-found-in-real-projects) against a local server that stops answering but keeps the connection open. Each one was still waiting when I stopped it after 2 minutes. This shows that a call can hang, not how often it does.
 
-I opened [a pull request](https://github.com/apache/airflow/pull/80116) that adds a timeout setting for FTP. It is waiting for review.
+I opened pull requests that add a timeout in [Airflow](https://github.com/apache/airflow/pull/80116), [Dagster](https://github.com/dagster-io/dagster/pull/34722) and [Prefect](https://github.com/PrefectHQ/prefect/pull/24753). They were waiting for review on December 29, 2026.
 
 ## How it works
 - Each rule knows one library: which calls wait forever, and which setting ends the wait. Clients for PostgreSQL, MySQL, MongoDB, Redis, Valkey and memcached are covered, and so are the network modules of the standard library.

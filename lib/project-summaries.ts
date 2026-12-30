@@ -31,7 +31,7 @@ export const PROJECT_SUMMARIES: Record<string, ProjectSummary> = {
   },
   'flake8-tmo': {
     alt: 'Terminal output of flake8-tmo, finding a connection without a timeout',
-    text: 'It found six calls in Apache Airflow that were still blocked after 10 minutes.',
+    text: 'It found calls in Airflow, Dagster, Prefect and other projects that keep waiting when a server stops answering.',
   },
   admitly: {
     alt: 'A log of the agents drafting a statement, with the model used for each step',

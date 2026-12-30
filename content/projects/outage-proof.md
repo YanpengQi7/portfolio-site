@@ -21,6 +21,8 @@ This command line tool starts a copy of your Node.js app, breaks each service it
 npx outage-proof
 ```
 
+To see it work first, run `npx outage-proof --demo`. It breaks and repairs a copy of a small shop on your machine. There is also a [GitHub Action](https://github.com/YanpengQi7/outage-proof#in-github-actions) that runs it on every pull request.
+
 Never run it against production. The copy uses the real services in your app's settings.
 
 ## What it found
