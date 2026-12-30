@@ -40,6 +40,7 @@ Status as of December 30, 2026.
 
 Merged pull requests:
 - NodeBB: restart after a crash and survive a PostgreSQL restart (released in 4.17.2). github.com/NodeBB/NodeBB/pull/15278
+- Feast: give each thread its own MySQL connection, so that simultaneous requests cannot fail or get another entity's values. github.com/feast-dev/feast/pull/7545
 - AIBrix: document a readiness probe that notices a stuck vLLM engine. github.com/vllm-project/aibrix/pull/3990
 - RealtimeSTT: two fixes, so that cancelling a transcription cannot wait forever, and the worker process stops when the recorder is gone. github.com/KoljaB/RealtimeSTT/pull/361 and github.com/KoljaB/RealtimeSTT/pull/360
 - IMAPClient: keep incomplete lines between idle checks. github.com/mjs/imapclient/pull/692
@@ -54,6 +55,7 @@ Open pull requests, waiting for review:
 - Dagster: add a timeout to the failure alerts sent by mail. github.com/dagster-io/dagster/pull/34722
 - Prefect: keep a silent mail server from blocking the event loop. github.com/PrefectHQ/prefect/pull/24753
 - vLLM Router: send requests with the same prompt to the same server again, with a default vLLM. github.com/vllm-project/router/pull/852
+- Feast: add read and write timeouts to the MySQL online store. github.com/feast-dev/feast/pull/7569
 - llm-d: document a readiness probe that notices a stuck vLLM engine. github.com/llm-d/llm-d/pull/3389
 
 Own projects: ai-reliability-copilot, inference-outage-lab, outage-proof, bowout, flake8-tmo, mcp-recall.
