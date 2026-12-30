@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import SocialLinks from './social-links'
 import styles from './site.module.css'
 
 const PAGES = [
@@ -18,11 +19,7 @@ export default function SiteLinks({ current }: { current?: string }) {
           </Link>
         ))}
       </p>
-      <p>
-        <a href="https://github.com/YanpengQi7">GitHub</a>
-        <a href="https://www.linkedin.com/in/yanpeng-qi/">LinkedIn</a>
-        <a href="mailto:qyanpeng1995@gmail.com">Email</a>
-      </p>
+      <SocialLinks />
     </nav>
   )
 }
