@@ -5,7 +5,7 @@ export const whoami: CommandHandler = async () => {
   return lines([
     'Yanpeng Qi',
     'Senior SRE at Instacart. Builds AI tools for incident response, and',
-    'measures AI tools before trusting them.',
+    'measures them before trusting them.',
     'Try: ls projects',
   ])
 }
