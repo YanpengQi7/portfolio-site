@@ -19,22 +19,6 @@ export const metadata: Metadata = {
 export default function GamePage() {
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden>
-        <div className="absolute inset-0 grid-bg opacity-20" />
-        <div
-          className="absolute -top-52 right-0 h-[420px] w-[420px] rounded-full blur-3xl"
-          style={{
-            background: 'radial-gradient(circle, oklch(0.72 0.18 210 / 0.18), transparent 68%)',
-          }}
-        />
-        <div
-          className="absolute bottom-0 left-0 h-[360px] w-[360px] rounded-full blur-3xl"
-          style={{
-            background: 'radial-gradient(circle, oklch(0.64 0.18 150 / 0.12), transparent 70%)',
-          }}
-        />
-      </div>
-
       <nav className="relative z-50 border-b border-white/5 bg-background/60 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
           <Link href="/" className="font-bold text-lg shimmer-text">

@@ -23,13 +23,6 @@ export default async function ProjectsPage() {
 
   return (
     <main className="min-h-screen bg-background">
-      {/* Background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden>
-        <div className="absolute -top-60 -right-60 w-[500px] h-[500px] rounded-full animate-glow"
-          style={{ background: 'radial-gradient(circle, oklch(0.65 0.20 280 / 10%) 0%, transparent 70%)' }} />
-        <div className="absolute inset-0 grid-bg opacity-30" />
-      </div>
-
       {/* Nav */}
       <nav className="relative z-50 border-b border-white/5 backdrop-blur-md bg-background/60">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">

@@ -19,14 +19,6 @@ export const metadata = {
 export default function RepositoriesPage() {
   return (
     <main className="min-h-screen bg-background">
-      <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden>
-        <div
-          className="absolute top-0 right-0 w-[540px] h-[540px] rounded-full animate-glow"
-          style={{ background: 'radial-gradient(circle, oklch(0.72 0.18 210 / 10%) 0%, transparent 72%)' }}
-        />
-        <div className="absolute inset-0 grid-bg opacity-20" />
-      </div>
-
       <nav className="relative z-50 border-b border-white/5 backdrop-blur-md bg-background/60">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="font-bold text-lg shimmer-text">YQ</Link>

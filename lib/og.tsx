@@ -31,15 +31,18 @@ export function OgFrame({
         position: 'relative',
         overflow: 'hidden',
         background:
-          'radial-gradient(circle at top left, rgba(73, 203, 255, 0.22), transparent 32%), radial-gradient(circle at top right, rgba(150, 110, 255, 0.18), transparent 28%), linear-gradient(180deg, #090a0d 0%, #06070a 100%)',
-        color: '#f5f7fb',
+          '#14211d',
+        color: '#e6ece6',
         fontFamily: 'sans-serif',
       }}
     >
       <div
         style={{
           position: 'absolute',
-          inset: 24,
+          top: 24,
+          right: 24,
+          bottom: 24,
+          left: 24,
           borderRadius: 28,
           border: '1px solid rgba(255,255,255,0.08)',
           background: 'linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))',
@@ -58,7 +61,7 @@ export function OgFrame({
               fontSize: 22,
               letterSpacing: '0.32em',
               textTransform: 'uppercase',
-              color: '#7dd9ff',
+              color: '#f0b354',
             }}
           >
             <span
@@ -66,7 +69,7 @@ export function OgFrame({
                 width: 10,
                 height: 10,
                 borderRadius: 9999,
-                background: '#57d36f',
+                background: '#f0b354',
                 display: 'flex',
               }}
             />
@@ -123,11 +126,11 @@ export function OgFrame({
                 style={{
                   display: 'flex',
                   borderRadius: 9999,
-                  border: '1px solid rgba(125,217,255,0.22)',
-                  background: 'rgba(125,217,255,0.08)',
+                  border: '1px solid rgba(240,179,84,0.22)',
+                  background: 'rgba(240,179,84,0.08)',
                   padding: '12px 18px',
                   fontSize: 21,
-                  color: '#d8f5ff',
+                  color: '#e6ece6',
                 }}
               >
                 {accent}
@@ -145,7 +148,7 @@ export function OgFrame({
               color: 'rgba(240,244,252,0.58)',
             }}
           >
-            <div style={{ display: 'flex', fontWeight: 600, color: '#f5f7fb' }}>{footerLeft}</div>
+            <div style={{ display: 'flex', fontWeight: 600, color: '#e6ece6' }}>{footerLeft}</div>
             <div style={{ display: 'flex' }}>{footerRight}</div>
           </div>
         </div>
