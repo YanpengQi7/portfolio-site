@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import ProjectEntry from '@/components/site/project-entry'
 import SectionNav from '@/components/site/section-nav'
+import SocialLinks from '@/components/site/social-links'
 import styles from '@/components/site/site.module.css'
 import PostList from '@/components/site/post-list'
 import { getAllBlogPosts, getAllProjects } from '@/lib/content'
@@ -85,11 +86,7 @@ export default async function HomePage() {
             <Link href="/cv">CV</Link>
             <Link href="/blog">Writing</Link>
           </p>
-          <p>
-            <a href="https://github.com/YanpengQi7">GitHub</a>
-            <a href="https://www.linkedin.com/in/yanpeng-qi/">LinkedIn</a>
-            <a href="mailto:qyanpeng1995@gmail.com">Email</a>
-          </p>
+          <SocialLinks />
         </div>
       </header>
 

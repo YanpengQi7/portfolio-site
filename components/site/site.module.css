@@ -90,6 +90,30 @@
   margin: 0.4rem 0 0;
 }
 
+.links .social {
+  margin-top: 0.75rem;
+}
+
+.social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-decoration: none;
+}
+
+.social svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.social span {
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
 /* Left column of the other pages */
 .home {
   font-weight: 600;
