@@ -20,8 +20,12 @@ const EXPERIENCE = [
     teams: [
       {
         name: 'Reliability Engineering',
-        summary: 'Senior SRE working on production reliability.',
-        bullets: [] as string[],
+        summary: 'Working on production reliability.',
+        bullets: [
+          'Working on an incident mode for production.',
+          'Working on self-service kill switches, so teams can turn a feature off themselves.',
+          'Adding a comment to each SQL query, so it is easy to trace where a query came from.',
+        ],
       },
     ],
   },

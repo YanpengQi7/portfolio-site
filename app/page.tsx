@@ -44,7 +44,11 @@ const JOBS = [
   {
     period: '2026 to now',
     role: 'Senior Site Reliability Engineer, Instacart',
-    points: ['Working on production reliability.'],
+    points: [
+      'Working on an incident mode for production.',
+      'Working on self-service kill switches, so teams can turn a feature off themselves.',
+      'Adding a comment to each SQL query, so it is easy to trace where a query came from.',
+    ],
   },
   {
     period: '2021 to 2026',
