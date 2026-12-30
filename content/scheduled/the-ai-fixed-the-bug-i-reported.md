@@ -1,7 +1,7 @@
 ---
 title: The AI Fixed the Bug I Reported. The Same Bug Was Next Door.
 subtitle: Eight good fixes, eight clear summaries, and the same thing missing from each.
-date: 2027-02-16
+date: 2027-02-02
 readingTime: 8 min read
 tags:
   - AI Engineering

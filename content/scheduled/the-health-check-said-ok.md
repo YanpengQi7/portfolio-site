@@ -1,7 +1,7 @@
 ---
 title: The Health Check Said OK. Almost Half of the Requests Failed.
 subtitle: I froze one of two model servers behind four gateways. One kind of check made the biggest difference, and it was off in all four.
-date: 2027-02-23
+date: 2027-01-29
 readingTime: 6 min read
 tags:
   - AI Infrastructure

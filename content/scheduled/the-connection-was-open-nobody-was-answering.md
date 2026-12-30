@@ -1,7 +1,7 @@
 ---
 title: The Connection Was Open. Nobody Was Answering.
 subtitle: Three job and workflow tools that could not shut down, because they were waiting for a database that had gone silent.
-date: 2027-01-19
+date: 2027-01-15
 readingTime: 5 min read
 tags:
   - SRE

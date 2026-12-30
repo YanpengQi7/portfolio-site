@@ -1,7 +1,7 @@
 ---
 title: Five of Six Node.js Database Clients Were Still Waiting After Two Minutes
 subtitle: I froze the server behind each one. Some timeout settings that sound right did not help.
-date: 2027-03-02
+date: 2027-01-08
 readingTime: 4 min read
 tags:
   - Node.js

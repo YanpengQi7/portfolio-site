@@ -1,7 +1,7 @@
 ---
 title: The Model Server Was Stuck. Its Metrics Said It Was Idle.
 subtitle: Health check OK, no queue, no errors. Every request to it was failing.
-date: 2027-01-26
+date: 2027-01-19
 readingTime: 5 min read
 tags:
   - SRE
