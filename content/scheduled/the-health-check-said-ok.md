@@ -79,3 +79,5 @@ Both times the numbers were real, and the story I was going to tell with them wa
 This is not a ranking. These are single versions, two servers, one low load and one kind of fault. LiteLLM and the production-stack router were tested only with stand-in servers. The runs with real vLLM 0.36.0 used one very small model, with both servers on one GPU.
 
 Versions: LiteLLM 1.114.2, vLLM Router 0.1.18.1, SGLang Router 0.3.2, production-stack router 0.1.14. The code and the raw data are in [inference-outage-lab](https://github.com/YanpengQi7/inference-outage-lab/tree/main/results/compare).
+
+I used Claude Code to build the test setup, run the tests, write the fix for the vLLM Router and draft this article.
