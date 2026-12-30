@@ -42,7 +42,7 @@ export default function ThemeToggle() {
       onClick={() => {
         applyTheme(nextTheme)
       }}
-      className="fixed bottom-5 right-5 z-[90] glass rounded-full px-4 py-2.5 text-sm font-medium text-foreground shadow-[0_18px_50px_rgba(0,0,0,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_65px_rgba(0,0,0,0.18)]"
+      className="fixed bottom-5 right-5 z-[90] glass rounded-full p-1.5 text-sm sm:px-4 sm:py-2.5 font-medium text-foreground shadow-[0_18px_50px_rgba(0,0,0,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_65px_rgba(0,0,0,0.18)]"
       aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       <span className="flex items-center gap-2">
@@ -61,7 +61,7 @@ export default function ThemeToggle() {
             </svg>
           )}
         </span>
-        <span>{theme === 'light' ? 'Dark' : 'Light'}</span>
+        <span className="hidden sm:inline">{theme === 'light' ? 'Dark' : 'Light'}</span>
       </span>
     </button>
   )
