@@ -90,6 +90,36 @@
   margin: 0.4rem 0 0;
 }
 
+/* Left column of the other pages */
+.home {
+  font-weight: 600;
+}
+
+.title {
+  margin: 1.5rem 0 0;
+  color: var(--ink);
+  font-size: clamp(2.125rem, 3.3vw, 2.75rem);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.intro {
+  max-width: 22rem;
+  margin: 1rem 0 0;
+  text-wrap: pretty;
+}
+
+.intro + .actions {
+  margin: 1.25rem 0 0;
+}
+
+.links a[aria-current] {
+  color: var(--ink-3);
+  text-decoration: none;
+}
+
 /* Right column */
 .main {
   min-width: 0;
@@ -115,7 +145,8 @@
   letter-spacing: -0.02em;
 }
 
-.section h3 {
+.section h3,
+.project h2 {
   margin: 0;
   color: var(--ink);
   font-size: 1.1875rem;
@@ -125,7 +156,7 @@
 }
 
 /* The text beside the name needs no heading on a wide screen. */
-.section:first-child > h2 {
+.section:first-child > .aside {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -138,6 +169,44 @@
   margin: 0 0 1.25rem;
   font-size: 1.1875rem;
   line-height: 1.6;
+}
+
+.points {
+  margin: 0.6rem 0 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.points li {
+  margin: 0.4rem 0 0;
+  padding-left: 0.2rem;
+}
+
+.points li::marker {
+  color: var(--ink-3);
+}
+
+.job h4 {
+  margin: 1.5rem 0 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.job .wide {
+  max-width: 40rem;
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+.skills {
+  margin-bottom: 1.75rem;
+}
+
+.skills p {
+  max-width: 40rem;
+  margin: 0.35rem 0 0;
 }
 
 /* Projects */
@@ -169,6 +238,37 @@
 
 .project .actions {
   margin-top: 0.7rem;
+}
+
+/* A project page */
+.article {
+  max-width: 44rem;
+}
+
+.article h2 {
+  margin: 3rem 0 0.75rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.article h2:first-of-type {
+  margin-top: 0;
+}
+
+.article ul,
+.article ol {
+  padding-left: 0.4rem;
+}
+
+.article h3 {
+  margin-top: 2rem;
+  color: var(--ink);
+}
+
+.article strong {
+  color: var(--ink);
 }
 
 /* Lists of projects and posts */

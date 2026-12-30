@@ -32,7 +32,7 @@ I reported this problem in four projects that many people run. They do not use b
 | new-api | Shutdown, while saving usage data to a silent database | [Issue](https://github.com/QuantumNous/new-api/issues/8798), confirmed and fixed |
 | n8n | Shutdown, until its own timeout, when PostgreSQL goes silent | [Issue](https://github.com/n8n-io/n8n/issues/48549), fix proposed |
 | BullMQ | Closing a queue or a worker, when Redis goes silent | [Issue](https://github.com/taskforcesh/bullmq/issues/5399), fix proposed |
-| pg-boss | Stopping, when PostgreSQL goes silent | [Pull request](https://github.com/timgit/pg-boss/pull/1084), fix proposed |
+| pg-boss | Stopping, when PostgreSQL goes silent | [Pull request](https://github.com/timgit/pg-boss/pull/1084), merged |
 
 ## What happens with a frozen database
 In a test with a real PostgreSQL server that is frozen, the service with bowout left after 2 seconds and named the two steps that got stuck. The same service without it was still waiting after 15 seconds and never sent its logs. Both runs are [tests in the repository](https://github.com/YanpengQi7/bowout/blob/main/test/services/services.test.mjs).
