@@ -48,9 +48,15 @@ At first this was only an explanation that sounded right. So I turned on Envoy's
 
 All 63 failures came between 4.999 and 5.003 seconds after the last answer on that connection.
 
+## On a real GPU it was rarer
+
+Those tests ran on CPUs, inside Docker. I repeated the main case on one RTX 5080, without Docker, 5 runs per setup. With the default, Envoy took the healthy server out in 2 of the 5 runs, once each. Both failed checks came 5.000 seconds after the last answer on that connection, and each time 10 requests got `no healthy upstream`. With a new connection for each check, it never happened.
+
+The other 3 runs looked perfectly fine. So a short test can miss this.
+
 ## Three ways to fix it
 
-I tried three changes, one at a time. The numbers are failed or slow requests out of about 240, lowest and highest of 5 or 6 runs.
+I tried three changes, one at a time, on the CPU machines. The numbers are failed or slow requests out of about 240, lowest and highest of 5 or 6 runs.
 
 | Setup | Engine frozen | Whole server frozen | Server killed |
 | --- | --- | --- | --- |
@@ -89,8 +95,8 @@ I looked for an existing report of this with health checks and found none, so I 
 
 ## Limits
 
-I tested one interval, 5 seconds, and took a server out after one failed check. If you allow more failures, you may never see this. The servers were vLLM 0.36.0 on CPUs with a very small model, and the connections went through Docker's port forwarding. Envoy was version 1.40.2.
+I tested one interval, 5 seconds, and took a server out after one failed check. If you allow more failures, you may never see this. The servers were vLLM 0.36.0 with very small models. On the CPU machines the connections went through Docker's port forwarding, on the GPU they did not. I do not know if that is why it was rarer there. Envoy was version 1.40.2.
 
-The [setup, the logs and all results](https://github.com/YanpengQi7/inference-outage-lab/blob/main/gateways/README.md) are public.
+The [setup, the logs and all results](https://github.com/YanpengQi7/inference-outage-lab/blob/main/gateways/README.md) are public, and so are [the GPU runs](https://github.com/YanpengQi7/inference-outage-lab/tree/main/results/gpu-5080).
 
 I used Claude Code to run the tests, to find the cause and to help draft this article.
