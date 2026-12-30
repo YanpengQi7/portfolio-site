@@ -128,6 +128,11 @@ function markdownToHtml(markdown: string): string {
     })
 }
 
+// Some files start with their own title, which the page already shows.
+export function withoutTitle(html: string): string {
+  return html.replace(/^\s*<h1[^>]*>.*?<\/h1>/, '')
+}
+
 // Projects with an `order` in their front matter come first. The rest follow, newest first.
 const UNORDERED = 1000
 

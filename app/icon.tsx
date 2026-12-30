@@ -25,13 +25,13 @@ export default function Icon() {
           display: 'flex',
           position: 'relative',
           borderRadius: 12,
-          background: '#14211d',
+          background: '#101a2e',
         }}
       >
         {WAITS.map(({ top, left }) => (
           <div
             key={top}
-            style={{ position: 'absolute', top, left, width: 54 - left, height: 6, background: '#f0b354' }}
+            style={{ position: 'absolute', top, left, width: 54 - left, height: 6, background: '#f5b95f' }}
           />
         ))}
       </div>

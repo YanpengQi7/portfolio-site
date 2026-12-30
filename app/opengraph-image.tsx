@@ -11,7 +11,7 @@ export default function OpenGraphImage() {
       <OgFrame
         eyebrow="Portfolio"
         title="Yanpeng Qi"
-        subtitle="Senior SRE at Instacart. AI tools for incident response, and tests that break servers and databases on purpose to see what users get."
+        subtitle="Senior SRE at Instacart. AI tools for incident response, tested with evals, and experiments on how AI systems fail."
         accents={['Incident response', 'LLM evals', 'Fault injection', 'vLLM', 'Node.js']}
       />
     ),

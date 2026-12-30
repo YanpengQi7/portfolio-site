@@ -11,7 +11,7 @@ export default function ProjectsOpenGraphImage() {
       <OgFrame
         eyebrow="Projects"
         title="Reliability tools and AI products."
-        subtitle="Diagnosing incidents with sources, and breaking servers and databases on purpose to see what users get."
+        subtitle="AI tools for incident response, tested with evals, and experiments on how AI systems fail."
         accents={['ai-reliability-copilot', 'inference-outage-lab', 'outage-proof']}
         footerRight="yanpengqi.com/projects"
       />

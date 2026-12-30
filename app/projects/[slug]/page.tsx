@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import SiteLinks from '@/components/site/site-links'
 import styles from '@/components/site/site.module.css'
-import { getProject, getAllProjects } from '@/lib/content'
+import { getProject, getAllProjects, withoutTitle } from '@/lib/content'
 
 export async function generateStaticParams() {
   const projects = await getAllProjects()
@@ -37,9 +37,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const project = await getProject(slug)
   if (!project) notFound()
 
-  // The file starts with its own title, which the page already shows.
-  const content = project.contentHtml.replace(/^\s*<h1[^>]*>.*?<\/h1>/, '')
-
   return (
     <div className={styles.page}>
       <header className={styles.side}>
@@ -64,7 +61,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <main className={styles.main}>
         <div
           className={`prose-custom ${styles.article}`}
-          dangerouslySetInnerHTML={{ __html: content }}
+          dangerouslySetInnerHTML={{ __html: withoutTitle(project.contentHtml) }}
         />
       </main>
     </div>
