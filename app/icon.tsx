@@ -7,6 +7,14 @@ export const size = {
 
 export const contentType = 'image/png'
 
+// The shape of the chart on the home page: requests sent one after another, all answered at once.
+const WAITS = [
+  { top: 13, left: 10 },
+  { top: 24, left: 21 },
+  { top: 35, left: 32 },
+  { top: 46, left: 43 },
+]
+
 export default function Icon() {
   return new ImageResponse(
     (
@@ -15,14 +23,17 @@ export default function Icon() {
           width: '100%',
           height: '100%',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'transparent',
-          fontSize: 52,
-          lineHeight: 1,
+          position: 'relative',
+          borderRadius: 12,
+          background: '#14211d',
         }}
       >
-        {'\u{1F9D1}\u200D\u{1F4BB}'}
+        {WAITS.map(({ top, left }) => (
+          <div
+            key={top}
+            style={{ position: 'absolute', top, left, width: 54 - left, height: 6, background: '#f0b354' }}
+          />
+        ))}
       </div>
     ),
     {

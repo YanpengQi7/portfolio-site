@@ -55,13 +55,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   return (
     <main className="min-h-screen bg-background">
       <ReadingProgress />
-      {/* Background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden>
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full animate-glow"
-          style={{ background: 'radial-gradient(circle, oklch(0.72 0.18 210 / 8%) 0%, transparent 70%)' }} />
-        <div className="absolute inset-0 dot-bg opacity-20" />
-      </div>
-
       {/* Nav */}
       <nav className="relative z-50 border-b border-white/5 backdrop-blur-md bg-background/60">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -110,7 +103,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 rel="noopener noreferrer"
                 className={cn(
                   buttonVariants({ variant: 'default' }),
-                  'bg-cyan-500 hover:bg-cyan-400 text-black font-semibold shadow-lg shadow-cyan-500/20',
+                  'bg-cyan-500 hover:bg-cyan-400 text-primary-foreground font-semibold shadow-lg shadow-cyan-500/20',
                 )}
               >
                 Live Demo

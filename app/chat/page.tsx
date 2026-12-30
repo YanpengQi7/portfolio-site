@@ -215,15 +215,6 @@ export default function ChatPage() {
   return (
     <main className="h-screen bg-background flex flex-col overflow-hidden">
 
-      {/* Background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden>
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[500px] h-[400px] rounded-full animate-glow"
-          style={{ background: 'radial-gradient(circle, oklch(0.72 0.18 210 / 8%) 0%, transparent 70%)' }} />
-        <div className="animate-ambient absolute bottom-12 right-[-10rem] h-[360px] w-[360px] rounded-full blur-2xl"
-          style={{ background: 'radial-gradient(circle, oklch(0.82 0.13 280 / 8%) 0%, transparent 70%)' }} />
-        <div className="absolute inset-0 dot-bg opacity-15" />
-      </div>
-
       {/* Nav */}
       <nav className="relative z-50 border-b border-white/5 backdrop-blur-md bg-background/60 flex-shrink-0">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -279,7 +270,7 @@ export default function ChatPage() {
                     <div className={cn(
                       'rounded-2xl px-4 py-3 text-sm leading-relaxed',
                       isUser
-                        ? 'bg-cyan-500 text-black font-medium rounded-br-sm'
+                        ? 'bg-cyan-500 text-primary-foreground font-medium rounded-br-sm'
                         : 'glass border border-white/5 text-foreground rounded-bl-sm chat-markdown'
                     )}>
                       {isUser ? text : <Answer text={text} pages={meta?.pages ?? []} />}
@@ -332,7 +323,7 @@ export default function ChatPage() {
             <Button
               type="submit"
               disabled={isLoading || !input.trim()}
-              className="magnetic-button relative z-10 rounded-xl h-11 w-11 bg-cyan-500 hover:bg-cyan-400 text-black disabled:opacity-30 disabled:cursor-not-allowed transition-all hover:scale-105 shadow-lg shadow-cyan-500/25 flex-shrink-0 p-0">
+              className="magnetic-button relative z-10 rounded-xl h-11 w-11 bg-cyan-500 hover:bg-cyan-400 text-primary-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-all hover:scale-105 shadow-lg shadow-cyan-500/25 flex-shrink-0 p-0">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5}
                   d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />

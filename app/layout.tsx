@@ -1,9 +1,16 @@
 import type { Metadata } from 'next'
+import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 import ThemeInitScript from '@/components/theme-init-script'
 import CommandPalette from '@/components/command-palette'
 import ThemeToggle from '@/components/theme-toggle'
 import './globals.css'
+
+const schibsted = localFont({
+  src: './fonts/schibsted-grotesk-latin-wght-normal.woff2',
+  weight: '400 900',
+  variable: '--font-schibsted',
+})
 
 export const metadata: Metadata = {
   title: 'Yanpeng Qi — Senior SRE & AI Builder',
@@ -34,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+    <html lang="en" className={`${schibsted.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <ThemeInitScript />
         {children}

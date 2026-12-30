@@ -39,14 +39,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   return (
     <main className="min-h-screen bg-background">
       <ReadingProgress />
-      <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden>
-        <div
-          className="absolute -top-36 left-1/2 -translate-x-1/2 w-[620px] h-[420px] rounded-full animate-glow"
-          style={{ background: 'radial-gradient(circle, oklch(0.72 0.18 210 / 9%) 0%, transparent 70%)' }}
-        />
-        <div className="absolute inset-0 dot-bg opacity-15" />
-      </div>
-
       <nav className="relative z-50 border-b border-white/5 backdrop-blur-md bg-background/60">
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="font-bold text-lg shimmer-text">YQ</Link>
