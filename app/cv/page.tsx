@@ -20,12 +20,8 @@ const EXPERIENCE = [
     teams: [
       {
         name: 'Reliability Engineering',
-        summary: 'Working on production reliability.',
-        bullets: [
-          'Building an incident mode: one place to manage an incident, with controls such as locking code changes and kill switches.',
-          'Building self-service kill switches, so teams can turn a feature off themselves. Turning a switch off sends a notification.',
-          'Adding a comment to each SQL query, so it is easy to trace where a query came from.',
-        ],
+        summary: 'Working on production reliability: incident management, kill switches and database query tracing.',
+        bullets: [] as string[],
       },
     ],
   },

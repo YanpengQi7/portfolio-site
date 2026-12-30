@@ -45,11 +45,7 @@ const JOBS = [
   {
     period: '2026 to now',
     role: 'Senior Site Reliability Engineer, Instacart',
-    points: [
-      'Building an incident mode: one place to manage an incident, with controls such as locking code changes and kill switches.',
-      'Building self-service kill switches, so teams can turn a feature off themselves. Turning a switch off sends a notification.',
-      'Adding a comment to each SQL query, so it is easy to trace where a query came from.',
-    ],
+    points: ['Working on production reliability: incident management, kill switches and database query tracing.'],
   },
   {
     period: '2021 to 2026',
@@ -116,7 +112,7 @@ export default async function HomePage() {
             </p>
             <p>
               I report what I find in open source projects and send fixes. Eight of my pull requests have
-              been merged, in seven projects. I live in Greater Seattle and I am open to opportunities.
+              been merged, in seven projects. I live in Greater Seattle.
             </p>
           </div>
         </section>
