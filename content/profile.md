@@ -58,7 +58,7 @@ Open pull requests, waiting for review:
 - Feast: add read and write timeouts to the MySQL online store. github.com/feast-dev/feast/pull/7569
 - llm-d: document a readiness probe that notices a stuck vLLM engine. github.com/llm-d/llm-d/pull/3389
 
-Own projects: ai-reliability-copilot, inference-outage-lab, outage-proof, bowout, flake8-tmo, mcp-recall.
+Own projects: ai-reliability-copilot, inference-outage-lab, outage-proof, bowout, flake8-tmo.
 
 ## Contact
 - Email: qyanpeng1995@gmail.com

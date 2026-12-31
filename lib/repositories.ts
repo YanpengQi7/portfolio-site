@@ -54,13 +54,4 @@ export const PUBLIC_REPOS: PublicRepo[] = [
     accent: 'text-cyan-300 border-cyan-400/20 bg-cyan-400/8',
     notes: ['uvx flake8-tmo .', 'flake8 and pre-commit', 'Measured defaults'],
   },
-  {
-    name: 'mcp-recall',
-    description:
-      'Local memory for Claude Code over MCP. It keeps notes in a SQLite database on your machine and finds them again by meaning and by keyword.',
-    language: 'TypeScript',
-    url: 'https://github.com/YanpengQi7/mcp-recall',
-    accent: 'text-green-300 border-green-400/20 bg-green-400/8',
-    notes: ['SQLite + sqlite-vec', 'Local embeddings', 'No API keys'],
-  },
 ]
